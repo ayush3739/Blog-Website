@@ -7,27 +7,26 @@
 {% block content %}
 <main class="pt-20 max-w-[1440px] mx-auto px-6 profile-grid gap-8">
   <!-- Left Sidebar: Identity & Stats -->
-  <aside class="flex flex-col gap-4 lg:sticky lg:top-20 h-fit">
+  <aside class="profile-sidebar-sticky flex flex-col gap-3.5 h-fit">
     <!-- User Identity Section -->
-    <div class="profile-card flex flex-col items-start gap-3.5 p-5 rounded-2xl">
-      <div class="flex items-center gap-4 w-full">
-        <div class="profile-image-container profile-avatar-compact relative rounded-full overflow-hidden p-1 shrink-0">
-          <img alt="{{ user.name }}" class="w-full h-full object-cover rounded-full transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)]" src="{{ user.email | gravatar }}"/>
-        </div>
-        <div class="min-w-0 flex-1 space-y-1">
-          <h1 class="profile-name font-headline text-xl font-extrabold tracking-tight leading-tight flex items-center flex-wrap gap-2">
-            {{ user.name }}
-            {% if user.is_admin %}
-              <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold border border-green-300">Admin</span>
-            {% endif %}
-          </h1>
-          {% if user.username %}
-            <a href="{{ url_for('public_profile', username=user.username) }}" class="block font-mono text-[#F5A500] text-xs tracking-tight font-bold hover:underline truncate">
-              @{{ user.username }}
-            </a>
+    <div class="profile-card flex flex-col items-start gap-3 p-4 rounded-2xl">
+      <div class="profile-image-container profile-avatar-compact relative rounded-full overflow-hidden p-1">
+        <img alt="{{ user.name }}" class="w-full h-full object-cover rounded-full transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)]" src="{{ user.email | gravatar }}"/>
+      </div>
+
+      <div class="w-full space-y-1">
+        <h1 class="profile-name font-headline text-2xl font-extrabold tracking-tight leading-tight flex items-center flex-wrap gap-2">
+          {{ user.name }}
+          {% if user.is_admin %}
+            <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold border border-green-300">Admin</span>
           {% endif %}
-          <p class="font-mono text-[11px] text-[#5c5b5b] dark:text-[#aaabad] tracking-tight truncate">{{ user.email }}</p>
-        </div>
+        </h1>
+        {% if user.username %}
+          <a href="{{ url_for('public_profile', username=user.username) }}" class="inline-block font-mono text-[#F5A500] text-xs tracking-tight font-bold hover:underline">
+            @{{ user.username }}
+          </a>
+        {% endif %}
+        <p class="font-mono text-xs text-[#5c5b5b] dark:text-[#aaabad] tracking-tight break-all">{{ user.email }}</p>
       </div>
 
       <p class="profile-bio font-body leading-snug text-sm italic">

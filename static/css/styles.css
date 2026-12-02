@@ -1718,12 +1718,21 @@ html.dark {
 ══════════════════════════════════════════════════════════════════ */
 .profile-grid {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+
+.profile-sidebar-sticky {
+  position: sticky;
+  top: 5.25rem;
+  align-self: start;
 }
 
 @media (max-width: 1024px) {
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-sidebar-sticky {
+    position: static;
   }
 }
 
