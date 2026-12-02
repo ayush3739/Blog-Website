@@ -2106,26 +2106,29 @@ html.dark {
   color: #aaabad;
 }
 
-/* Code Blocks */
+/* Code Blocks (Monaco / VS Code style) */
 .article-content pre {
-  background: #f4f4f4;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #f8fafc;
+  color: #1e293b;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-left: 4px solid #F5A500;
+  border-radius: 0.5rem;
   padding: 1.5rem;
   margin: 2rem 0;
   overflow-x: auto;
-  font-family: 'Courier New', monospace;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace;
   font-size: 0.9rem;
-  line-height: 1.5;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  line-height: 1.6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   position: relative;
 }
 
 .dark .article-content pre {
-  background: #111415;
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #f6f6f8;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  background: #1e1e1e;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left: 4px solid #F5A500;
+  color: #d4d4d4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 /* Copy Button for Code Blocks */
@@ -2216,13 +2219,53 @@ html.dark {
   color: #F5A500;
 }
 
-.article-content pre code {
+.article-content pre code,
+.dark .article-content pre code {
   background: transparent;
   color: inherit;
   padding: 0;
   border-radius: 0;
   font-size: inherit;
+  font-family: inherit;
 }
+
+/* Monaco / VS Code Light+ syntax tokens */
+.article-content pre code .hljs-comment,
+.article-content pre code .hljs-quote { color: #008000; font-style: italic; }
+.article-content pre code .hljs-keyword,
+.article-content pre code .hljs-selector-tag,
+.article-content pre code .hljs-built_in { color: #0000ff; }
+.article-content pre code .hljs-string,
+.article-content pre code .hljs-attr { color: #a31515; }
+.article-content pre code .hljs-number,
+.article-content pre code .hljs-literal { color: #098658; }
+.article-content pre code .hljs-title,
+.article-content pre code .hljs-title\.function_,
+.article-content pre code .hljs-section { color: #795e26; }
+.article-content pre code .hljs-title\.class_,
+.article-content pre code .hljs-type { color: #267f99; }
+.article-content pre code .hljs-meta,
+.article-content pre code .hljs-symbol { color: #af00db; }
+
+/* Monaco / VS Code Dark+ syntax tokens */
+.dark .article-content pre code .hljs-comment,
+.dark .article-content pre code .hljs-quote { color: #6a9955; font-style: italic; }
+.dark .article-content pre code .hljs-keyword,
+.dark .article-content pre code .hljs-selector-tag { color: #569cd6; }
+.dark .article-content pre code .hljs-built_in,
+.dark .article-content pre code .hljs-type,
+.dark .article-content pre code .hljs-title\.class_ { color: #4ec9b0; }
+.dark .article-content pre code .hljs-string { color: #ce9178; }
+.dark .article-content pre code .hljs-number,
+.dark .article-content pre code .hljs-literal { color: #b5cea8; }
+.dark .article-content pre code .hljs-title,
+.dark .article-content pre code .hljs-title\.function_,
+.dark .article-content pre code .hljs-section { color: #dcdcaa; }
+.dark .article-content pre code .hljs-attr,
+.dark .article-content pre code .hljs-variable,
+.dark .article-content pre code .hljs-params { color: #9cdcfe; }
+.dark .article-content pre code .hljs-meta,
+.dark .article-content pre code .hljs-symbol { color: #c586c0; }
 
 /* Lists */
 .article-content ul,

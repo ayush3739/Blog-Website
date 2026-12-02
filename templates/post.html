@@ -287,4 +287,14 @@ backToTopBtn.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.hljs) {
+    document.querySelectorAll('.article-content pre code').forEach((block) => {
+      window.hljs.highlightElement(block);
+    });
+  }
+});
+</script>
 {% endblock %}
