@@ -133,7 +133,7 @@
             Join the Conversation
           </h3>
 
-          <form id="comment-form" method="POST" action="{{ url_for('show_post', post_id=post.id) }}" class="space-y-6">
+          <form id="comment-form" method="POST" action="{{ url_for('show_post', slug=post.slug) }}" class="space-y-6">
             {{ form.csrf_token }}
             {# Manual parent_id — JS will set this to the reply target's id, or leave "" for top-level #}
             <input type="hidden" name="parent_id" id="parent-id-field" value="">
@@ -227,7 +227,7 @@ function loadMoreComments(event) {
   const btn = document.getElementById('load-more-comments');
   const nextPage = btn.getAttribute('data-next-page');
   btn.disabled = true;
-  fetch(`{{ url_for('show_post', post_id=post.id) }}?page=${nextPage}`, {
+  fetch(`{{ url_for('show_post', slug=post.slug) }}?page=${nextPage}`, {
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
   })
     .then(response => response.text())

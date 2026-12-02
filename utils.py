@@ -215,3 +215,51 @@ def ensure_user_username_column(app, db, User) -> None:
         db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)"))
         db.session.commit()
 
+
+def slugify_title(title: str) -> str:
+    """Convert a blog post title into a lowercase URL-safe slug."""
+    cleaned = (title or "").strip().lower()
+    cleaned = re.sub(r"[^a-z0-9]+", "-", cleaned)
+    return cleaned.strip("-")[:220] or "post"
+
+
+def generate_unique_post_slug(title: str, db, BlogPost, exclude_post_id=None) -> str:
+    """Generate a unique URL slug derived from a post title."""
+    base = slugify_title(title)
+    candidate = base
+    suffix = 2
+    while True:
+        query = db.select(BlogPost.id).where(BlogPost.slug == candidate)
+        if exclude_post_id is not None:
+            query = query.where(BlogPost.id != exclude_post_id)
+        exists = db.session.execute(query).scalar_one_or_none()
+        if not exists:
+            return candidate
+        candidate = f"{base[:200]}-{suffix}"
+        suffix += 1
+
+
+def ensure_post_slug_column(app, db, BlogPost) -> None:
+    """Ensure blog_posts.slug exists, is backfilled for existing posts, and is uniquely indexed."""
+    with app.app_context():
+        inspector = inspect(db.engine)
+        if "blog_posts" not in inspector.get_table_names():
+            return
+
+        columns = {col["name"] for col in inspector.get_columns("blog_posts")}
+        if "slug" not in columns:
+            db.session.execute(text("ALTER TABLE blog_posts ADD COLUMN slug VARCHAR(250)"))
+            db.session.commit()
+
+        posts_missing_slug = db.session.execute(
+            db.select(BlogPost).where((BlogPost.slug.is_(None)) | (BlogPost.slug == ""))
+        ).scalars().all()
+
+        if posts_missing_slug:
+            for post in posts_missing_slug:
+                post.slug = generate_unique_post_slug(post.title, db, BlogPost, exclude_post_id=post.id)
+            db.session.commit()
+
+        db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_blog_posts_slug ON blog_posts (slug)"))
+        db.session.commit()
+

@@ -71,7 +71,7 @@ def register_page_routes(app) -> None:
         posts = db.session.execute(db.select(BlogPost).order_by(BlogPost.id.desc())).scalars().all()
         for post in posts:
             xml += '  <url>\n'
-            xml += f'    <loc>https://blogpy.vercel.app/post/{post.id}</loc>\n'
+            xml += f'    <loc>https://blogpy.vercel.app/post/{post.slug}</loc>\n'
             xml += f'    <lastmod>{datetime.now().strftime("%Y-%m-%d")}</lastmod>\n'
             xml += '    <changefreq>weekly</changefreq>\n'
             xml += '    <priority>0.8</priority>\n'

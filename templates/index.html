@@ -27,7 +27,7 @@
         </div>
       </div>
       <div class="md:col-span-4 hidden md:block">
-        <a href="{{ url_for('show_post', post_id=4) }}" class="hero-card aspect-[3/4] rounded-xl overflow-hidden relative group block" style="box-shadow:var(--hero-card-shadow)">
+        <a href="{{ url_for('show_post_by_id', post_id=4) }}" class="hero-card aspect-[3/4] rounded-xl overflow-hidden relative group block" style="box-shadow:var(--hero-card-shadow)">
           <img class="w-full h-full object-cover grayscale contrast-125 opacity-80 group-hover:scale-110 group-hover:grayscale-0 transition-all duration-700 snap-ooze"
                src="https://lh3.googleusercontent.com/aida-public/AB6AXuByapP5zkjgvHPf_zjdbC7577KiSFpKu16vvjpaPs4yx6LdEaBDky7-TBCLH9Q3cKj1Ed45JUk89AdG_GZwnBw-U2nFBE0YKTPTgQcp-qdZk2V1NhFOgX51hFtfNNzij4ledLoZJL-zSIHe8p71EGZLWQ2L-9KlAtMZoEje2N_Izalu9pjt498tOn2F838LK3q2StDRf36eJpIS6oWZCrm8K14tiYJ0z3gZi07ktc_BMR-JXxnmAGzTPGXu9TFY5KQyynKGdxNw9gQ"
                alt="Abstract hardware tech background"/>
@@ -60,7 +60,7 @@
       {% if trending_posts and trending_posts|length > 0 %}
         <div class="flex flex-col gap-12">
           {% for post in trending_posts %}
-          <a href="{{ url_for('show_post', post_id=post.id) }}" class="trending-item group flex items-start gap-8 md:gap-16 pb-12 cursor-pointer">
+          <a href="{{ url_for('show_post', slug=post.slug) }}" class="trending-item group flex items-start gap-8 md:gap-16 pb-12 cursor-pointer">
             <div class="trending-number text-6xl md:text-8xl font-headline font-black transition-colors">{{ '%02d' % (loop.index) }}</div>
             <div class="flex-1">
               <div class="flex items-center gap-3 mb-3">
@@ -129,7 +129,7 @@
         {% set sidebar2 = all_posts.items[2] if all_posts.items|length > 2 else None %}
 
         {% if featured %}
-        <a href="{{ url_for('show_post', post_id=featured.id) }}" class="md:col-span-2 bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] flex flex-col h-full group transition-all overflow-hidden">
+        <a href="{{ url_for('show_post', slug=featured.slug) }}" class="md:col-span-2 bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] flex flex-col h-full group transition-all overflow-hidden">
           <div class="relative overflow-hidden rounded-xl aspect-[16/9] mb-8">
             <img alt="{{ featured.title }}" class="w-full h-full object-cover  transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105" src="{% if featured.id == 4 %}https://lh3.googleusercontent.com/aida-public/AB6AXuByapP5zkjgvHPf_zjdbC7577KiSFpKu16vvjpaPs4yx6LdEaBDky7-TBCLH9Q3cKj1Ed45JUk89AdG_GZwnBw-U2nFBE0YKTPTgQcp-qdZk2V1NhFOgX51hFtfNNzij4ledLoZJL-zSIHe8p71EGZLWQ2L-9KlAtMZoEje2N_Izalu9pjt498tOn2F838LK3q2StDRf36eJpIS6oWZCrm8K14tiYJ0z3gZi07ktc_BMR-JXxnmAGzTPGXu9TFY5KQyynKGdxNw9gQ{% else %}{{ featured.img_url }}{% endif %}"/>
             <div class="absolute top-4 right-4 flex gap-2">
@@ -138,7 +138,7 @@
                 role="button"
                 tabindex="0"
                 data-share-title="{{ featured.title }}"
-                data-share-url="https://blogpy.vercel.app{{ url_for('show_post', post_id=featured.id) }}">share</span>
+                data-share-url="https://blogpy.vercel.app{{ url_for('show_post', slug=featured.slug) }}">share</span>
               
             </div>
           </div>
@@ -158,7 +158,7 @@
         <!-- Sidebar Posts -->
         <div class="flex flex-col gap-8">
           {% if sidebar1 %}
-          <a href="{{ url_for('show_post', post_id=sidebar1.id) }}" class="bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
+          <a href="{{ url_for('show_post', slug=sidebar1.slug) }}" class="bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
             <div class="relative">
               <span class="inline-block px-2 py-1 border border-[#F5A500]/30 text-[#F5A500] text-[0.6rem] font-bold rounded-sm mb-4">RECENT</span>
               <div class="absolute top-0 right-0 flex gap-2">
@@ -167,7 +167,7 @@
                   role="button"
                   tabindex="0"
                   data-share-title="{{ sidebar1.title }}"
-                  data-share-url="https://blogpy.vercel.app{{ url_for('show_post', post_id=sidebar1.id) }}">share</span>
+                  data-share-url="https://blogpy.vercel.app{{ url_for('show_post', slug=sidebar1.slug) }}">share</span>
               </div>
               <h3 class="text-xl font-headline font-bold mb-4 group-hover:text-[#F5A500] transition-colors" style="color:var(--color-on-surface)">{{ sidebar1.title }}</h3>
               <p class="text-sm" style="color:var(--color-on-surface-variant)">{{ sidebar1.subtitle }}</p>
@@ -180,7 +180,7 @@
           </a>
           {% endif %}
           {% if sidebar2 %}
-          <a href="{{ url_for('show_post', post_id=sidebar2.id) }}" class="bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
+          <a href="{{ url_for('show_post', slug=sidebar2.slug) }}" class="bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
             <div class="relative">
               <span class="inline-block px-2 py-1 border border-[#F5A500]/30 text-[#F5A500] text-[0.6rem] font-bold rounded-sm mb-4">RECENT</span>
               <div class="absolute top-0 right-0 flex gap-2">
@@ -189,7 +189,7 @@
                   role="button"
                   tabindex="0"
                   data-share-title="{{ sidebar2.title }}"
-                  data-share-url="https://blogpy.vercel.app{{ url_for('show_post', post_id=sidebar2.id) }}">share</span>
+                  data-share-url="https://blogpy.vercel.app{{ url_for('show_post', slug=sidebar2.slug) }}">share</span>
               </div>
               <h3 class="text-xl font-headline font-bold mb-4 group-hover:text-[#F5A500] transition-colors" style="color:var(--color-on-surface)">{{ sidebar2.title }}</h3>
               <p class="text-sm" style="color:var(--color-on-surface-variant)">{{ sidebar2.subtitle }}</p>

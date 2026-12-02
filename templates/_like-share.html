@@ -12,7 +12,7 @@
 </form>
 
 <!-- Share -->
-{% set post_share_url = 'https://blogpy.vercel.app' ~ url_for('show_post', post_id=post.id) %}
+{% set post_share_url = 'https://blogpy.vercel.app' ~ url_for('show_post', slug=post.slug) %}
 <button type="button"
   data-share-url="{{ post_share_url }}"
   data-share-title="{{ post.title }}"

@@ -14,7 +14,7 @@ def register_interaction_routes(app) -> None:
     def like_toggle(post_id):
         if not current_user.is_authenticated:
             flash("You need to login to like posts.")
-            return redirect(url_for('show_post', post_id=post_id))
+            return redirect(url_for('show_post_by_id', post_id=post_id))
         user_id = current_user.id
 
         is_ajax = request.headers.get('X-Requested-With') == "XMLHttpRequest"
@@ -43,14 +43,14 @@ def register_interaction_routes(app) -> None:
 
         if is_ajax:
             return jsonify({"like_count": like_count, "liked": liked})
-        return redirect(url_for('show_post', post_id=post_id))
+        return redirect(url_for('show_post', slug=post.slug))
 
     @app.route("/bookmark/<int:post_id>", methods=["POST"])
     @limiter.limit("5 per minute")
     def bookmark_toggle(post_id):
         if not current_user.is_authenticated:
             flash("You need to login to bookmark posts.")
-            return redirect(url_for('show_post', post_id=post_id))
+            return redirect(url_for('show_post_by_id', post_id=post_id))
         user_id = current_user.id
 
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
@@ -66,7 +66,7 @@ def register_interaction_routes(app) -> None:
 
         if is_ajax:
             return jsonify({"bookmarked": bookmarked})
-        return redirect(url_for('show_post', post_id=post_id))
+        return redirect(url_for('show_post_by_id', post_id=post_id))
 
     @app.route('/newsletter-subs', methods=["POST"])
     @limiter.limit('5 per minute')

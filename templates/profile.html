@@ -104,7 +104,7 @@
             <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">{{post.category.name}}</span>
             <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">• {{ post.date }}</span>
           </div>
-          <a href="{{ url_for('show_post', post_id=post.id) }}">
+          <a href="{{ url_for('show_post', slug=post.slug) }}">
             <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">{{ post.title }}</h3>
           </a>
           <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ post.subtitle }}</p>
@@ -152,7 +152,7 @@
             <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">Bookmarked</span>
             <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">• {{ post.date }}</span>
           </div>
-          <a href="{{ url_for('show_post', post_id=post.id) }}">
+          <a href="{{ url_for('show_post', slug=post.slug) }}">
             <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">{{ post.title }}</h3>
           </a>
           <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ post.subtitle }}</p>
@@ -181,7 +181,7 @@
             </span>
           </div>
           <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ comment.text[:120] }}{% if comment.text|length > 120 %}…{% endif %}</p>
-          <a href="{{ url_for('show_post', post_id=comment.post_id) }}#comments-list"
+          <a href="{{ url_for('show_post', slug=comment.parent_post.slug) }}#comments-list"
             class="text-[10px] text-[#F5A500] font-bold uppercase tracking-widest mt-2 inline-block hover:underline">
             View Thread →
           </a>

@@ -11,6 +11,7 @@ from sqlalchemy.orm import selectinload
 from extensions import db, limiter
 from forms import CreatePostForm, CommentForm, newsletterForm
 from models import BlogPost, Like, BookMark, Category, Tag, Comments
+from utils import generate_unique_post_slug
 
 # Global storage for caching trending posts and category IDs
 trending_cache = {"posts": [], "last_updated": 0}
@@ -35,6 +36,7 @@ def register_post_routes(app) -> None:
             trending_cache["posts"] = [
                 {
                     "id": p.id,
+                    "slug": p.slug,
                     "title": p.title,
                     "subtitle": p.subtitle,
                     "date": p.date,
@@ -124,13 +126,22 @@ def register_post_routes(app) -> None:
             Tag=Tag,
         )
 
-    @app.route("/post/<int:post_id>", methods=["GET", "POST"])
+    @app.route("/post/<int:post_id>")
+    def show_post_by_id(post_id):
+        post = db.get_or_404(BlogPost, post_id)
+        return redirect(url_for("show_post", slug=post.slug), code=301)
+
+    @app.route("/post/<string:slug>", methods=["GET", "POST"])
     @limiter.limit("10 per minute", methods=["POST"])
-    def show_post(post_id):
-        requested_post = db.get_or_404(BlogPost, post_id)
+    def show_post(slug):
+        requested_post = db.session.execute(
+            db.select(BlogPost).where(BlogPost.slug == slug)
+        ).scalar_one_or_none()
 
         if not requested_post:
             abort(404)
+
+        post_id = requested_post.id
 
         if current_user.is_authenticated:
             existing_like = db.session.execute(
@@ -193,7 +204,7 @@ def register_post_routes(app) -> None:
             )
             db.session.add(new_comment)
             db.session.commit()
-            return redirect(url_for('show_post', post_id=post_id))
+            return redirect(url_for('show_post', slug=requested_post.slug))
 
         # AJAX: Only return the next batch of comments (for load more)
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -232,6 +243,7 @@ def register_post_routes(app) -> None:
             read_time = max(1, math.ceil(word_count / 200))
             new_post = BlogPost(
                 title=form.title.data,
+                slug=generate_unique_post_slug(form.title.data, db, BlogPost),
                 subtitle=form.subtitle.data,
                 body=body_text,
                 img_url=form.img_url.data,
@@ -274,6 +286,8 @@ def register_post_routes(app) -> None:
         ]
 
         if edit_form.validate_on_submit():
+            if post.title != edit_form.title.data or not post.slug:
+                post.slug = generate_unique_post_slug(edit_form.title.data, db, BlogPost, exclude_post_id=post.id)
             post.title = edit_form.title.data
             post.subtitle = edit_form.subtitle.data
             post.img_url = edit_form.img_url.data
@@ -285,7 +299,7 @@ def register_post_routes(app) -> None:
             ).scalars().all()
             post.tags = selected_tags
             db.session.commit()
-            return redirect(url_for("show_post", post_id=post.id))
+            return redirect(url_for("show_post", slug=post.slug))
         return render_template("make-post.html", form=edit_form, is_edit=True, logged_in=current_user.is_authenticated)
 
     @app.route("/delete/<int:post_id>", methods=["POST"])

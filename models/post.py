@@ -19,6 +19,7 @@ class BlogPost(db.Model):
     read_time: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 
     title: Mapped[str] = mapped_column(String(250), unique=True, nullable=False)
+    slug: Mapped[str] = mapped_column(String(250), unique=True, nullable=False)
     subtitle: Mapped[str] = mapped_column(String(250), nullable=False)
     date: Mapped[str] = mapped_column(String(250), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)

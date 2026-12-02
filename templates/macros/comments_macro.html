@@ -34,7 +34,7 @@
         <span class="material-symbols-outlined text-[14px] group-hover/btn:translate-x-1 transition-transform">reply</span>
       </button>
       <!-- Inline reply form (hidden by default) -->
-      <form id="reply-form-{{ comment.id }}" method="POST" action="{{ url_for('show_post', post_id=post.id) }}" class="space-y-4 mt-4 hidden">
+      <form id="reply-form-{{ comment.id }}" method="POST" action="{{ url_for('show_post', slug=post.slug) }}" class="space-y-4 mt-4 hidden">
         {{ form.csrf_token }}
         <input type="hidden" name="parent_id" value="{{ comment.id }}">
         <textarea name="comment" maxlength="300" rows="2" required class="w-full bg-[#f4f4f4] dark:bg-[#000000] border-none text-[#0c0e10] dark:text-[#f6f6f8] p-4 focus:ring-1 focus:ring-[#F5A500] resize-none font-serif text-base" placeholder="Reply to {{ comment.comment_author.name }}..."></textarea>

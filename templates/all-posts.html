@@ -92,7 +92,7 @@
     {% if posts.items %}
       <div class="flex flex-col">
         {% for post in posts.items %}
-        <a href="{{ url_for('show_post', post_id=post.id) }}" class="group block border-b py-10 transition-colors hover:bg-[var(--color-surface-variant)]/10 -mx-4 px-4 rounded-lg" style="border-color:var(--color-outline-variant)">
+        <a href="{{ url_for('show_post', slug=post.slug) }}" class="group block border-b py-10 transition-colors hover:bg-[var(--color-surface-variant)]/10 -mx-4 px-4 rounded-lg" style="border-color:var(--color-outline-variant)">
           <div class="flex flex-col md:flex-row items-baseline justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-widest opacity-60" style="color:var(--color-on-surface-variant)">{{ post.date }}</span>
