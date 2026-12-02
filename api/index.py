@@ -21,8 +21,11 @@ class VercelPathMiddleware:
                 environ.get("HTTP_X_VERCEL_ORIGINAL_PATH")
                 or environ.get("HTTP_X_FORWARDED_URI")
                 or environ.get("HTTP_X_ORIGINAL_URL")
+                or environ.get("HTTP_X_MATCHED_PATH")
                 or environ.get("REQUEST_URI")
             )
+            if not original:
+                print("VercelPathMiddleware environ keys:", {k: v for k, v in environ.items() if isinstance(v, str) and k.startswith("HTTP_")})
             if original:
                 if "?" in original:
                     orig_path, orig_qs = original.split("?", 1)
