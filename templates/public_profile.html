@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.name }} (@{{ profile_user.username }}) | BlogPy{% endblock %}
+
+{% block body_class %}bg-[#FFFFFF] dark:bg-[#0c0e10] text-[#1E293B] dark:text-[#f6f6f8] font-body selection:bg-primary selection:text-white dark:selection:text-black min-h-screen{% endblock %}
+
+{% block content %}
+<main class="pt-24 max-w-[1440px] mx-auto px-6 profile-grid gap-12">
+  <!-- Left Sidebar: Public Identity & Stats -->
+  <aside class="flex flex-col gap-8 lg:sticky lg:top-24 h-fit">
+    <div class="profile-card flex flex-col items-start gap-6 p-8 rounded-2xl">
+      <div class="relative">
+        <div class="profile-image-container relative w-48 h-48 rounded-full overflow-hidden p-1">
+          <img alt="{{ profile_user.name }}" class="w-full h-full object-cover rounded-full transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)]" src="{{ profile_user.email | gravatar }}"/>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="profile-name font-headline text-4xl font-extrabold tracking-tighter leading-none flex items-center flex-wrap gap-3">
+          {{ profile_user.name }}
+          {% if profile_user.is_admin %}
+            <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-300">Admin</span>
+          {% endif %}
+        </h1>
+        <p class="font-mono text-[#F5A500] text-sm tracking-tight font-bold">@{{ profile_user.username }}</p>
+      </div>
+
+      <p class="profile-bio font-body leading-relaxed text-lg italic">
+        {% if profile_user.bio %}
+          "{{ profile_user.bio }}"
+        {% else %}
+          This author hasn't added a bio yet.
+        {% endif %}
+      </p>
+
+      <div class="profile-member-date flex items-center gap-2 text-xs uppercase tracking-widest font-bold">
+        <span class="material-symbols-outlined text-sm">calendar_today</span>
+        {% if profile_user.created_at %}
+          Member Since {{ profile_user.created_at.strftime('%b %Y') }}
+        {% else %}
+          Member
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Public Stats Bar -->
+    <div class="profile-stats-card p-6 rounded-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Published Posts</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ post_count }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Content Area: Public Published Posts -->
+  <section class="flex flex-col gap-8 pb-24">
+    <div class="profile-tabs flex items-center justify-between gap-4 pb-4">
+      <span class="profile-tab-active pb-2 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline">
+        Published Posts ({{ post_count }})
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      {% for post in posts %}
+      <a href="{{ url_for('show_post', post_id=post.id) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
+        <div class="flex-1 min-w-0 flex flex-col justify-center">
+          <div class="flex items-center gap-3 mb-1 flex-wrap">
+            {% if post.category %}
+              <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">{{ post.category.name }}</span>
+            {% endif %}
+            <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">• {{ post.date }}</span>
+            <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">• {{ post.read_time }} min read</span>
+          </div>
+          <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">
+            {{ post.title }}
+          </h3>
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ post.subtitle }}</p>
+        </div>
+        <span class="material-symbols-outlined text-[#F5A500] opacity-70 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+      </a>
+      {% endfor %}
+
+      {% if post_count == 0 %}
+      <div class="text-center py-12">
+        <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">article</span>
+        <p class="text-[#5c5b5b] dark:text-[#aaabad]">No published posts yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}

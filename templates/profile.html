@@ -22,7 +22,12 @@
             <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-300">Admin</span>
           {% endif %}
         </h1>
-        <p class="font-mono text-[#F5A500] text-sm tracking-tight font-bold">{{ user.email }}</p>
+        {% if user.username %}
+          <a href="{{ url_for('public_profile', username=user.username) }}" class="inline-block font-mono text-[#F5A500] text-sm tracking-tight font-bold hover:underline">
+            @{{ user.username }}
+          </a>
+        {% endif %}
+        <p class="font-mono text-xs text-[#5c5b5b] dark:text-[#aaabad] tracking-tight">{{ user.email }}</p>
       </div>
       <p class="profile-bio font-body leading-relaxed text-lg italic">
         {% if user.bio %}

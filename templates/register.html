@@ -57,6 +57,22 @@
             <div class="absolute left-0 w-[2px] h-0 bg-primary transition-all duration-300 group-focus-within:h-full"></div>
             {{ form.name(class="w-full bg-[#f8f9fa] dark:bg-[#111415] border-none focus:ring-0 p-4 pl-6 placeholder:text-[#79747e]/30 dark:placeholder:text-outline/50 font-headline font-bold text-lg uppercase tracking-tight snap-ooze text-black dark:text-white", placeholder="YOUR FULL NAME") }}
           </div>
+          {% for error in form.name.errors %}
+            <div class="text-red-500 text-xs mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Username Field -->
+        <div class="group relative">
+          <label class="block text-[10px] uppercase tracking-[0.2em] font-bold text-[#747775] dark:text-[#d6d4d3] mb-2 transition-colors group-focus-within:text-primary">Username</label>
+          <div class="relative flex items-center">
+            <div class="absolute left-0 w-[2px] h-0 bg-primary transition-all duration-300 group-focus-within:h-full"></div>
+            {{ form.username(class="w-full bg-[#f8f9fa] dark:bg-[#111415] border-none focus:ring-0 p-4 pl-6 placeholder:text-[#79747e]/30 dark:placeholder:text-outline/50 font-headline font-bold text-lg tracking-tight snap-ooze text-black dark:text-white", placeholder="your-username") }}
+          </div>
+          <p class="mt-2 text-[10px] text-[#79747e] dark:text-outline uppercase tracking-widest">Your public profile URL: blogpy.vercel.app/username</p>
+          {% for error in form.username.errors %}
+            <div class="text-red-500 text-xs mt-1">{{ error }}</div>
+          {% endfor %}
         </div>
 
         <!-- Email Field -->
@@ -66,6 +82,9 @@
             <div class="absolute left-0 w-[2px] h-0 bg-primary transition-all duration-300 group-focus-within:h-full"></div>
             {{ form.email(class="w-full bg-[#f8f9fa] dark:bg-[#111415] border-none focus:ring-0 p-4 pl-6 placeholder:text-[#79747e]/30 dark:placeholder:text-outline/50 font-headline font-bold text-lg uppercase tracking-tight snap-ooze text-black dark:text-white", placeholder="YOU@EXAMPLE.COM") }}
           </div>
+          {% for error in form.email.errors %}
+            <div class="text-red-500 text-xs mt-1">{{ error }}</div>
+          {% endfor %}
         </div>
 
         <!-- Password Field -->

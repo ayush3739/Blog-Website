@@ -1,8 +1,10 @@
 import os
+import re
 import smtplib
 import redis
 from email.message import EmailMessage
 import random
+from sqlalchemy import inspect, text
 
 blogpy_email = os.getenv("email")  # Your BlogPy email address
 app_password = os.getenv("pass")   # App password for BlogPy email
@@ -140,5 +142,76 @@ def seed_categories_and_tags(app, db, Category, Tag):
             if not exists:
                 db.session.add(Tag(name=name))
 
+        db.session.commit()
+
+
+RESERVED_USERNAMES = {
+    "register", "login", "logout", "forgot-password", "verify-password",
+    "reset-password", "favicon.ico", "google7b0cbf552929cd5a.html",
+    "all-posts", "post", "new-post", "profile", "edit-profile",
+    "edit-post", "delete", "about", "contact", "like", "bookmark",
+    "newsletter-subs", "sitemap.xml", "robots.txt", "too-many-requests",
+    "static", "api", "admin", "user", "users",
+}
+
+_USERNAME_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9_-]{1,28}[a-z0-9])?$")
+
+
+def normalize_username(raw: str) -> str:
+    """Normalize a username or display name into a lowercase URL-safe slug."""
+    cleaned = (raw or "").strip().lower()
+    cleaned = re.sub(r"[^a-z0-9_-]+", "-", cleaned)
+    cleaned = re.sub(r"[-_]{2,}", "-", cleaned)
+    return cleaned.strip("-_")
+
+
+def is_valid_username(username: str) -> bool:
+    """Return True if username is URL-safe, 3-30 chars, and not reserved."""
+    if not username or username in RESERVED_USERNAMES:
+        return False
+    return bool(_USERNAME_PATTERN.match(username))
+
+
+def generate_unique_username(base_name: str, db, User, exclude_user_id=None) -> str:
+    """Generate a unique valid username derived from base_name."""
+    base = normalize_username(base_name)[:24] or "user"
+    if len(base) < 3 or base in RESERVED_USERNAMES:
+        base = f"user-{base}"[:24].strip("-_") or "user"
+
+    candidate = base
+    suffix = 2
+    while True:
+        query = db.select(User.id).where(db.func.lower(User.username) == candidate.lower())
+        if exclude_user_id is not None:
+            query = query.where(User.id != exclude_user_id)
+        exists = db.session.execute(query).scalar_one_or_none()
+        if not exists and candidate not in RESERVED_USERNAMES:
+            return candidate
+        candidate = f"{base[:20]}-{suffix}"
+        suffix += 1
+
+
+def ensure_user_username_column(app, db, User) -> None:
+    """Ensure users.username exists, is backfilled for existing users, and is uniquely indexed."""
+    with app.app_context():
+        inspector = inspect(db.engine)
+        if "users" not in inspector.get_table_names():
+            return
+
+        columns = {col["name"] for col in inspector.get_columns("users")}
+        if "username" not in columns:
+            db.session.execute(text("ALTER TABLE users ADD COLUMN username VARCHAR(50)"))
+            db.session.commit()
+
+        users_missing_username = db.session.execute(
+            db.select(User).where((User.username.is_(None)) | (User.username == ""))
+        ).scalars().all()
+
+        if users_missing_username:
+            for user in users_missing_username:
+                user.username = generate_unique_username(user.name, db, User, exclude_user_id=user.id)
+            db.session.commit()
+
+        db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)"))
         db.session.commit()
 

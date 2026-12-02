@@ -40,7 +40,9 @@
                 class="w-12 h-12 rounded-full border border-[#d2d0cf] dark:border-[#46484a]/30"
                 src="{{ post.author.email | gravatar }}"/>
             <div>
-              <p class="font-headline font-bold text-[#0c0e10] dark:text-[#f6f6f8]">{{ post.author.name }}</p>
+              <a href="{{ url_for('public_profile', username=post.author.username) }}" class="font-headline font-bold text-[#0c0e10] dark:text-[#f6f6f8] hover:text-[#F5A500] transition-colors">
+                {{ post.author.name }}
+              </a>
               <p class="text-xs text-[#5c5b5b] dark:text-[#d6d4d3] font-label uppercase tracking-widest">{{ post.date }} •
                   <span class="inline-block w-fit px-3 py-1 mt-2 mb-2 bg-[#f4f4f4] dark:bg-[#171a1c] text-[#F5A500] font-bold rounded-full text-xs uppercase tracking-widest shadow-sm border border-[#F5A500]/30">
                     {{ post.read_time }} min read
@@ -196,8 +198,10 @@
             class="w-16 h-16 rounded-full border-2 border-[#F5A500]/20"
             src="{{ post.author.email | gravatar }}"/>
           <div>
-            <p class="font-headline font-bold text-xl text-[#0c0e10] dark:text-[#f6f6f8]">{{ post.author.name }}</p>
-            <p class="text-xs text-[#5c5b5b] dark:text-[#d6d4d3] font-label uppercase tracking-widest">Author</p>
+            <a href="{{ url_for('public_profile', username=post.author.username) }}" class="font-headline font-bold text-xl text-[#0c0e10] dark:text-[#f6f6f8] hover:text-[#F5A500] transition-colors">
+              {{ post.author.name }}
+            </a>
+            <p class="text-xs text-[#5c5b5b] dark:text-[#d6d4d3] font-label uppercase tracking-widest">@{{ post.author.username }}</p>
           </div>
         </div>
         <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] font-serif leading-relaxed">
