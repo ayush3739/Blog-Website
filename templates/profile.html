@@ -5,7 +5,7 @@
 {% block body_class %}bg-[#FFFFFF] dark:bg-[#0c0e10] text-[#1E293B] dark:text-[#f6f6f8] font-body selection:bg-primary selection:text-white dark:selection:text-black min-h-screen{% endblock %}
 
 {% block content %}
-<main class="pt-20 max-w-[1440px] mx-auto px-6 profile-grid gap-8">
+<main class="max-w-[1440px] mx-auto px-6 profile-grid gap-8">
   <!-- Left Sidebar: Identity & Stats -->
   <aside class="profile-sidebar-sticky flex flex-col gap-3.5 h-fit">
     <!-- User Identity Section -->
@@ -36,7 +36,7 @@
           This user hasn't added a bio yet.
         {% endif %}
       </p>
-      <a href="{{ url_for('edit_profile') }}" class="profile-edit-btn w-full py-2 px-4 rounded-lg font-bold uppercase tracking-widest text-[11px] transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] text-center">
+      <a href="{{ url_for('edit_profile') }}" class="profile-edit-btn w-full rounded-md font-bold uppercase transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] text-center">
         Edit Profile
       </a>
       <div class="profile-member-date flex items-center gap-2 text-[11px] uppercase tracking-widest font-bold">
@@ -290,7 +290,7 @@
         {% if analytics.top_posts %}
         <div class="flex flex-col gap-2">
           {% for p in analytics.top_posts %}
-          <a href="{{ url_for('show_post', slug=p.slug) }}" class="profile-post-item group flex items-center justify-between gap-4 px-3 py-2.5 rounded-xl transition-all duration-200">
+          <a href="{{ url_for('show_post', slug=p.slug) }}" class="analytics-top-post-row group">
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <span class="font-headline text-lg font-black text-[#F5A500]/60 group-hover:text-[#F5A500] shrink-0">{{ '%02d' % loop.index }}</span>
               <div class="min-w-0 flex-1">

@@ -1719,11 +1719,12 @@ html.dark {
 .profile-grid {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
+  padding-top: 6.75rem;
 }
 
 .profile-sidebar-sticky {
   position: sticky;
-  top: 5.25rem;
+  top: 6.25rem;
   align-self: start;
 }
 
@@ -1809,6 +1810,35 @@ html.dark {
   height: 84px;
 }
 
+.analytics-top-post-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-left: 3px solid transparent;
+  background: rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+.analytics-top-post-row:hover {
+  border-left-color: #F5A500;
+  background: rgba(245, 165, 0, 0.05);
+}
+
+.dark .analytics-top-post-row {
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.dark .analytics-top-post-row:hover {
+  border-left-color: #F5A500;
+  background: rgba(245, 165, 0, 0.06);
+}
+
 .profile-avatar {
   background: #e2e8f0;
   border: 1px solid #e2e8f0;
@@ -1859,7 +1889,11 @@ html.dark {
 .profile-edit-btn {
   background: #ffffff;
   color: #F5A500;
-  border: 2px solid rgba(245, 165, 0, 0.3);
+  border: 1px solid rgba(245, 165, 0, 0.35);
+  padding: 0.45rem 0.75rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
 }
 
 .profile-edit-btn:hover {
