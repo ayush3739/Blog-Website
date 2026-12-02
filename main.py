@@ -4,9 +4,9 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from config import configure_app, get_instance_path
 from extensions import db, init_extensions
-from models import User, Category, Tag
+from models import Category, Tag
 from routes import register_routes
-from utils import seed_categories_and_tags, ensure_user_username_column
+from utils import seed_categories_and_tags
 
 
 def create_app() -> Flask:
@@ -23,7 +23,6 @@ def create_app() -> Flask:
     with app.app_context():
         try:
             db.create_all()
-            ensure_user_username_column(app, db, User)
             seed_categories_and_tags(app, db, Category, Tag)
         except SQLAlchemyError as e:
             app.logger.exception("Database initialization failed during startup: %s", e)
