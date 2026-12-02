@@ -202,104 +202,112 @@
       {% endfor %}
     </div>
 
-    <!-- Analytics Dashboard Tab -->
-    <div id="tab-content-analytics" class="flex flex-col gap-8" style="display:none;">
-      <!-- Top KPI Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+    <!-- Analytics Dashboard Tab (Compact Bento Grid + Charts) -->
+    <div id="tab-content-analytics" class="flex flex-col gap-4" style="display:none;">
+      <!-- Row 1: 4-Card Bento KPI Strip -->
+      <div class="analytics-bento-kpi">
+        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Likes Received</span>
-            <span class="material-symbols-outlined text-[#F5A500] text-xl">favorite</span>
+            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Likes</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-lg">favorite</span>
           </div>
-          <p class="font-headline text-3xl font-extrabold text-[#F5A500]">{{ analytics.total_likes }}</p>
-          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.avg_likes_per_post }} avg / post</p>
+          <div>
+            <p class="font-headline text-3xl font-extrabold text-[#F5A500] leading-none">{{ analytics.total_likes }}</p>
+            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_likes_per_post }} avg / post</p>
+          </div>
         </div>
 
-        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Reader Bookmarks</span>
-            <span class="material-symbols-outlined text-[#F5A500] text-xl">bookmark</span>
+            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Bookmarks</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-lg">bookmark</span>
           </div>
-          <p class="font-headline text-3xl font-extrabold">{{ analytics.total_bookmarks_received }}</p>
-          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.avg_bookmarks_per_post }} avg / post</p>
+          <div>
+            <p class="font-headline text-3xl font-extrabold leading-none">{{ analytics.total_bookmarks_received }}</p>
+            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_bookmarks_per_post }} avg / post</p>
+          </div>
         </div>
 
-        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Reader Comments</span>
-            <span class="material-symbols-outlined text-[#F5A500] text-xl">forum</span>
+            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Comments</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-lg">forum</span>
           </div>
-          <p class="font-headline text-3xl font-extrabold">{{ analytics.total_comments_received }}</p>
-          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">Across {{ analytics.total_posts }} posts</p>
+          <div>
+            <p class="font-headline text-3xl font-extrabold leading-none">{{ analytics.total_comments_received }}</p>
+            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">Across {{ analytics.total_posts }} posts</p>
+          </div>
         </div>
 
-        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Reading Volume</span>
-            <span class="material-symbols-outlined text-[#F5A500] text-xl">schedule</span>
+            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Read Volume</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-lg">schedule</span>
           </div>
-          <p class="font-headline text-3xl font-extrabold">{{ analytics.total_read_minutes }}m</p>
-          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.avg_read_time }} min avg read</p>
+          <div>
+            <p class="font-headline text-3xl font-extrabold leading-none">{{ analytics.total_read_minutes }}m</p>
+            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_read_time }}m avg read</p>
+          </div>
         </div>
       </div>
 
-      <!-- Category Breakdown -->
-      <div class="profile-stats-card p-6 rounded-2xl space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="font-headline text-lg font-extrabold tracking-tight">Content Mix by Category</h3>
-          <span class="text-[0.65rem] uppercase tracking-widest font-bold text-[#F5A500]">{{ analytics.total_posts }} Total</span>
-        </div>
-        {% if analytics.categories %}
-        <div class="space-y-4">
-          {% for cat in analytics.categories %}
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-center text-xs font-bold">
-              <span>{{ cat.name }}</span>
-              <span class="text-[#5c5b5b] dark:text-[#aaabad]">{{ cat.count }} posts • {{ cat.likes }} likes ({{ cat.pct }}%)</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-              <div class="h-full rounded-full bg-[#F5A500]" style="width: {{ cat.pct }}%;"></div>
-            </div>
+      <!-- Row 2: 2-Column Bento Charts -->
+      <div class="analytics-bento-charts">
+        <div class="profile-stats-card p-5 rounded-2xl flex flex-col gap-3 min-w-0">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-sm font-extrabold uppercase tracking-wider">Top Posts Engagement</h3>
+            <span class="text-[0.62rem] uppercase tracking-widest font-bold text-[#F5A500]">Likes • Saves • Replies</span>
           </div>
-          {% endfor %}
+          {% if analytics.top_posts %}
+          <div class="analytics-chart-wrap">
+            <canvas id="engagementChart"></canvas>
+          </div>
+          {% else %}
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] py-10 text-center">No post engagement data yet.</p>
+          {% endif %}
         </div>
-        {% else %}
-        <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad]">Publish your first post to see category analytics.</p>
-        {% endif %}
+
+        <div class="profile-stats-card p-5 rounded-2xl flex flex-col gap-3 min-w-0">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-sm font-extrabold uppercase tracking-wider">Category Mix</h3>
+            <span class="text-[0.62rem] uppercase tracking-widest font-bold text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.total_posts }} Posts</span>
+          </div>
+          {% if analytics.categories %}
+          <div class="analytics-chart-wrap">
+            <canvas id="categoryChart"></canvas>
+          </div>
+          {% else %}
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] py-10 text-center">No categories yet.</p>
+          {% endif %}
+        </div>
       </div>
 
-      <!-- Top Performing Posts -->
-      <div class="profile-stats-card p-6 rounded-2xl space-y-4">
+      <!-- Row 3: Compact Top Performing Posts -->
+      <div class="profile-stats-card p-5 rounded-2xl space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="font-headline text-lg font-extrabold tracking-tight">Top Performing Posts</h3>
-          <span class="text-[0.65rem] uppercase tracking-widest font-bold text-[#5c5b5b] dark:text-[#aaabad]">By Likes + Bookmarks + Comments</span>
+          <h3 class="font-headline text-sm font-extrabold uppercase tracking-wider">Top Performing Posts</h3>
+          <span class="text-[0.62rem] uppercase tracking-widest font-bold text-[#5c5b5b] dark:text-[#aaabad]">Click to open</span>
         </div>
         {% if analytics.top_posts %}
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2">
           {% for p in analytics.top_posts %}
-          <a href="{{ url_for('show_post', slug=p.slug) }}" class="profile-post-item group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl transition-all duration-300">
-            <div class="flex items-start gap-4 min-w-0 flex-1">
-              <span class="font-headline text-2xl font-black text-[#F5A500]/60 group-hover:text-[#F5A500] transition-colors">{{ '%02d' % loop.index }}</span>
+          <a href="{{ url_for('show_post', slug=p.slug) }}" class="profile-post-item group flex items-center justify-between gap-4 px-3 py-2.5 rounded-xl transition-all duration-200">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="font-headline text-lg font-black text-[#F5A500]/60 group-hover:text-[#F5A500] shrink-0">{{ '%02d' % loop.index }}</span>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">{{ p.category }}</span>
-                  <span class="text-[0.6rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">• {{ p.date }}</span>
-                </div>
-                <p class="profile-post-title font-headline font-bold truncate group-hover:text-[#F5A500] transition-colors">{{ p.title }}</p>
-                <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 mt-2 overflow-hidden">
-                  <div class="h-full rounded-full bg-[#F5A500]" style="width: {{ ((p.total / analytics.max_engagement) * 100) | round | int }}%;"></div>
-                </div>
+                <p class="profile-post-title font-headline text-sm font-bold truncate group-hover:text-[#F5A500] transition-colors">{{ p.title }}</p>
+                <span class="text-[0.6rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">{{ p.category }} • {{ p.date }}</span>
               </div>
             </div>
-            <div class="flex items-center gap-4 text-xs font-bold shrink-0">
+            <div class="flex items-center gap-3 text-xs font-bold shrink-0">
               <span class="flex items-center gap-1 text-[#F5A500]" title="Likes">
-                <span class="material-symbols-outlined text-sm">favorite</span> {{ p.likes }}
+                <span class="material-symbols-outlined text-sm">favorite</span>{{ p.likes }}
               </span>
               <span class="flex items-center gap-1 text-[#5c5b5b] dark:text-[#aaabad]" title="Bookmarks">
-                <span class="material-symbols-outlined text-sm">bookmark</span> {{ p.bookmarks }}
+                <span class="material-symbols-outlined text-sm">bookmark</span>{{ p.bookmarks }}
               </span>
               <span class="flex items-center gap-1 text-[#5c5b5b] dark:text-[#aaabad]" title="Comments">
-                <span class="material-symbols-outlined text-sm">forum</span> {{ p.comments }}
+                <span class="material-symbols-outlined text-sm">forum</span>{{ p.comments }}
               </span>
             </div>
           </a>
@@ -311,7 +319,72 @@
       </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
+      let analyticsChartsRendered = false;
+
+      function renderAnalyticsCharts() {
+        if (analyticsChartsRendered || !window.Chart) return;
+        analyticsChartsRendered = true;
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#aaabad' : '#5c5b5b';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+        const topPosts = {{ analytics.top_posts | tojson }};
+        const categories = {{ analytics.categories | tojson }};
+
+        const engCanvas = document.getElementById('engagementChart');
+        if (engCanvas && topPosts.length) {
+          new Chart(engCanvas, {
+            type: 'bar',
+            data: {
+              labels: topPosts.map((p, i) => '#' + (i + 1) + ' ' + (p.title.length > 18 ? p.title.slice(0, 18) + '…' : p.title)),
+              datasets: [
+                { label: 'Likes', data: topPosts.map(p => p.likes), backgroundColor: '#F5A500', borderRadius: 4 },
+                { label: 'Bookmarks', data: topPosts.map(p => p.bookmarks), backgroundColor: '#38bdf8', borderRadius: 4 },
+                { label: 'Comments', data: topPosts.map(p => p.comments), backgroundColor: '#a855f7', borderRadius: 4 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
+              },
+              scales: {
+                x: { stacked: true, ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, ticks: { color: textColor, precision: 0, font: { size: 10 } }, grid: { color: gridColor } }
+              }
+            }
+          });
+        }
+
+        const catCanvas = document.getElementById('categoryChart');
+        if (catCanvas && categories.length) {
+          const palette = ['#F5A500', '#38bdf8', '#a855f7', '#10b981', '#f43f5e', '#94a3b8'];
+          new Chart(catCanvas, {
+            type: 'doughnut',
+            data: {
+              labels: categories.map(c => c.name),
+              datasets: [{
+                data: categories.map(c => c.count),
+                backgroundColor: categories.map((_, i) => palette[i % palette.length]),
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '64%',
+              plugins: {
+                legend: { position: 'right', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+      }
+
       function showTab(tab) {
         document.getElementById('tab-content-posts').style.display = tab === 'posts' ? '' : 'none';
         document.getElementById('tab-content-bookmarks').style.display = tab === 'bookmarks' ? '' : 'none';
@@ -321,6 +394,9 @@
         document.getElementById('tab-bookmarks').classList.toggle('profile-tab-active', tab === 'bookmarks');
         document.getElementById('tab-comments').classList.toggle('profile-tab-active', tab === 'comments');
         document.getElementById('tab-analytics').classList.toggle('profile-tab-active', tab === 'analytics');
+        if (tab === 'analytics') {
+          requestAnimationFrame(renderAnalyticsCharts);
+        }
         // Scroll to top of main content area
         const main = document.querySelector('main');
         if (main) {
