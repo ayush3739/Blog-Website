@@ -76,6 +76,10 @@
         <span class="material-symbols-outlined">bookmark</span>
         <span class="font-headline font-semibold tracking-tight">Bookmarks</span>
       </button>
+      <button type="button" class="profile-sidenav-link flex items-center gap-4 px-4 py-3 mx-2 rounded-lg transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('analytics')">
+        <span class="material-symbols-outlined">analytics</span>
+        <span class="font-headline font-semibold tracking-tight">Analytics</span>
+      </button>
     </div>
   </aside>
 
@@ -91,6 +95,9 @@
       </button>
       <button id="tab-comments" class="profile-tab pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('comments')">
         Comments
+      </button>
+      <button id="tab-analytics" class="profile-tab pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('analytics')">
+        Analytics
       </button>
     </div>
 
@@ -195,14 +202,125 @@
       {% endfor %}
     </div>
 
+    <!-- Analytics Dashboard Tab -->
+    <div id="tab-content-analytics" class="flex flex-col gap-8" style="display:none;">
+      <!-- Top KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Likes Received</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-xl">favorite</span>
+          </div>
+          <p class="font-headline text-3xl font-extrabold text-[#F5A500]">{{ analytics.total_likes }}</p>
+          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.avg_likes_per_post }} avg / post</p>
+        </div>
+
+        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Reader Bookmarks</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-xl">bookmark</span>
+          </div>
+          <p class="font-headline text-3xl font-extrabold">{{ analytics.total_bookmarks_received }}</p>
+          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.avg_bookmarks_per_post }} avg / post</p>
+        </div>
+
+        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Reader Comments</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-xl">forum</span>
+          </div>
+          <p class="font-headline text-3xl font-extrabold">{{ analytics.total_comments_received }}</p>
+          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">Across {{ analytics.total_posts }} posts</p>
+        </div>
+
+        <div class="profile-stats-card p-6 rounded-2xl flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[0.65rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Reading Volume</span>
+            <span class="material-symbols-outlined text-[#F5A500] text-xl">schedule</span>
+          </div>
+          <p class="font-headline text-3xl font-extrabold">{{ analytics.total_read_minutes }}m</p>
+          <p class="text-xs text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.avg_read_time }} min avg read</p>
+        </div>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="profile-stats-card p-6 rounded-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-lg font-extrabold tracking-tight">Content Mix by Category</h3>
+          <span class="text-[0.65rem] uppercase tracking-widest font-bold text-[#F5A500]">{{ analytics.total_posts }} Total</span>
+        </div>
+        {% if analytics.categories %}
+        <div class="space-y-4">
+          {% for cat in analytics.categories %}
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span>{{ cat.name }}</span>
+              <span class="text-[#5c5b5b] dark:text-[#aaabad]">{{ cat.count }} posts • {{ cat.likes }} likes ({{ cat.pct }}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#F5A500]" style="width: {{ cat.pct }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad]">Publish your first post to see category analytics.</p>
+        {% endif %}
+      </div>
+
+      <!-- Top Performing Posts -->
+      <div class="profile-stats-card p-6 rounded-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-lg font-extrabold tracking-tight">Top Performing Posts</h3>
+          <span class="text-[0.65rem] uppercase tracking-widest font-bold text-[#5c5b5b] dark:text-[#aaabad]">By Likes + Bookmarks + Comments</span>
+        </div>
+        {% if analytics.top_posts %}
+        <div class="flex flex-col gap-3">
+          {% for p in analytics.top_posts %}
+          <a href="{{ url_for('show_post', slug=p.slug) }}" class="profile-post-item group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl transition-all duration-300">
+            <div class="flex items-start gap-4 min-w-0 flex-1">
+              <span class="font-headline text-2xl font-black text-[#F5A500]/60 group-hover:text-[#F5A500] transition-colors">{{ '%02d' % loop.index }}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">{{ p.category }}</span>
+                  <span class="text-[0.6rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">• {{ p.date }}</span>
+                </div>
+                <p class="profile-post-title font-headline font-bold truncate group-hover:text-[#F5A500] transition-colors">{{ p.title }}</p>
+                <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 mt-2 overflow-hidden">
+                  <div class="h-full rounded-full bg-[#F5A500]" style="width: {{ ((p.total / analytics.max_engagement) * 100) | round | int }}%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-bold shrink-0">
+              <span class="flex items-center gap-1 text-[#F5A500]" title="Likes">
+                <span class="material-symbols-outlined text-sm">favorite</span> {{ p.likes }}
+              </span>
+              <span class="flex items-center gap-1 text-[#5c5b5b] dark:text-[#aaabad]" title="Bookmarks">
+                <span class="material-symbols-outlined text-sm">bookmark</span> {{ p.bookmarks }}
+              </span>
+              <span class="flex items-center gap-1 text-[#5c5b5b] dark:text-[#aaabad]" title="Comments">
+                <span class="material-symbols-outlined text-sm">forum</span> {{ p.comments }}
+              </span>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad]">No posts published yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
     <script>
       function showTab(tab) {
         document.getElementById('tab-content-posts').style.display = tab === 'posts' ? '' : 'none';
         document.getElementById('tab-content-bookmarks').style.display = tab === 'bookmarks' ? '' : 'none';
         document.getElementById('tab-content-comments').style.display = tab === 'comments' ? '' : 'none';
+        document.getElementById('tab-content-analytics').style.display = tab === 'analytics' ? '' : 'none';
         document.getElementById('tab-posts').classList.toggle('profile-tab-active', tab === 'posts');
         document.getElementById('tab-bookmarks').classList.toggle('profile-tab-active', tab === 'bookmarks');
         document.getElementById('tab-comments').classList.toggle('profile-tab-active', tab === 'comments');
+        document.getElementById('tab-analytics').classList.toggle('profile-tab-active', tab === 'analytics');
         // Scroll to top of main content area
         const main = document.querySelector('main');
         if (main) {
@@ -237,6 +355,11 @@
             class="profile-mobile-nav-item flex flex-col items-center border-0 bg-transparent cursor-pointer">
       <span class="material-symbols-outlined">comment</span>
       <span class="text-[0.6rem] uppercase tracking-tighter font-bold">Comments</span>
+    </button>
+    <button onclick="showTab('analytics')"
+            class="profile-mobile-nav-item flex flex-col items-center border-0 bg-transparent cursor-pointer">
+      <span class="material-symbols-outlined">analytics</span>
+      <span class="text-[0.6rem] uppercase tracking-tighter font-bold">Analytics</span>
     </button>
   </div>
 </div>

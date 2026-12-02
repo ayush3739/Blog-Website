@@ -5,18 +5,143 @@ from sqlalchemy import func
 
 from extensions import db
 from forms import ProfileForm
-from models import BlogPost, User
+from models import BlogPost, BookMark, Category, Comments, User
 from utils import RESERVED_USERNAMES
+
+
+def get_user_analytics(user_id: int) -> dict:
+    """Compute creator analytics using lightweight SQL aggregates (no N+1 queries)."""
+    post_totals = db.session.execute(
+        db.select(
+            func.count(BlogPost.id),
+            func.coalesce(func.sum(BlogPost.like_count), 0),
+            func.coalesce(func.sum(BlogPost.read_time), 0),
+            func.coalesce(func.avg(BlogPost.read_time), 0),
+        ).where(BlogPost.author_id == user_id)
+    ).one()
+
+    total_posts = int(post_totals[0] or 0)
+    total_likes = int(post_totals[1] or 0)
+    total_read_minutes = int(post_totals[2] or 0)
+    avg_read_time = round(float(post_totals[3] or 0), 1)
+
+    total_bookmarks_received = int(
+        db.session.execute(
+            db.select(func.count())
+            .select_from(BookMark)
+            .join(BlogPost, BookMark.post_id == BlogPost.id)
+            .where(BlogPost.author_id == user_id)
+        ).scalar_one()
+        or 0
+    )
+
+    total_comments_received = int(
+        db.session.execute(
+            db.select(func.count(Comments.id))
+            .join(BlogPost, Comments.post_id == BlogPost.id)
+            .where(BlogPost.author_id == user_id)
+        ).scalar_one()
+        or 0
+    )
+
+    bm_subq = (
+        db.select(BookMark.post_id, func.count().label("bm_count"))
+        .group_by(BookMark.post_id)
+        .subquery()
+    )
+    cm_subq = (
+        db.select(Comments.post_id, func.count(Comments.id).label("cm_count"))
+        .group_by(Comments.post_id)
+        .subquery()
+    )
+
+    bm_col = func.coalesce(bm_subq.c.bm_count, 0)
+    cm_col = func.coalesce(cm_subq.c.cm_count, 0)
+    engagement_score = BlogPost.like_count + bm_col + cm_col
+
+    top_rows = db.session.execute(
+        db.select(
+            BlogPost.id,
+            BlogPost.title,
+            BlogPost.slug,
+            BlogPost.date,
+            BlogPost.like_count,
+            bm_col.label("bookmarks"),
+            cm_col.label("comments"),
+            Category.name.label("category_name"),
+        )
+        .outerjoin(bm_subq, bm_subq.c.post_id == BlogPost.id)
+        .outerjoin(cm_subq, cm_subq.c.post_id == BlogPost.id)
+        .outerjoin(Category, Category.id == BlogPost.category_id)
+        .where(BlogPost.author_id == user_id)
+        .order_by(engagement_score.desc(), BlogPost.id.desc())
+        .limit(5)
+    ).all()
+
+    top_posts = [
+        {
+            "id": r.id,
+            "title": r.title,
+            "slug": r.slug,
+            "date": r.date,
+            "likes": int(r.like_count or 0),
+            "bookmarks": int(r.bookmarks or 0),
+            "comments": int(r.comments or 0),
+            "total": int(r.like_count or 0) + int(r.bookmarks or 0) + int(r.comments or 0),
+            "category": r.category_name or "General",
+        }
+        for r in top_rows
+    ]
+    max_engagement = max((p["total"] for p in top_posts), default=1) or 1
+
+    cat_rows = db.session.execute(
+        db.select(
+            func.coalesce(Category.name, "Uncategorized").label("name"),
+            func.count(BlogPost.id).label("post_count"),
+            func.coalesce(func.sum(BlogPost.like_count), 0).label("likes"),
+        )
+        .outerjoin(Category, Category.id == BlogPost.category_id)
+        .where(BlogPost.author_id == user_id)
+        .group_by(Category.name)
+        .order_by(func.count(BlogPost.id).desc())
+        .limit(6)
+    ).all()
+
+    categories = [
+        {
+            "name": r.name,
+            "count": int(r.post_count or 0),
+            "likes": int(r.likes or 0),
+            "pct": round((int(r.post_count or 0) / total_posts) * 100) if total_posts else 0,
+        }
+        for r in cat_rows
+    ]
+
+    return {
+        "total_posts": total_posts,
+        "total_likes": total_likes,
+        "total_bookmarks_received": total_bookmarks_received,
+        "total_comments_received": total_comments_received,
+        "total_read_minutes": total_read_minutes,
+        "avg_read_time": avg_read_time,
+        "avg_likes_per_post": round(total_likes / total_posts, 1) if total_posts else 0,
+        "avg_bookmarks_per_post": round(total_bookmarks_received / total_posts, 1) if total_posts else 0,
+        "top_posts": top_posts,
+        "max_engagement": max_engagement,
+        "categories": categories,
+    }
 
 
 def register_profile_routes(app) -> None:
     @app.route('/profile')
     @login_required
     def profile():
+        analytics = get_user_analytics(current_user.id)
         return render_template(
             'profile.html',
             logged_in=current_user.is_authenticated,
             user=current_user,
+            analytics=analytics,
             csrf_token=generate_csrf(),
         )
 
