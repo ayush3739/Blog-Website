@@ -8,6 +8,7 @@ report.md
 
 tempCodeRunnerFile.py
 *.db
+/data
 ### Also any macOS specific files
 .DS_Store
 .AppleDouble
