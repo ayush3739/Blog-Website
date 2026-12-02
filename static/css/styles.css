@@ -1757,8 +1757,47 @@ html.dark {
 
 .analytics-chart-wrap {
   position: relative;
-  height: 220px;
+  height: 205px;
   width: 100%;
+}
+
+.analytics-card-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.analytics-card-meta {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.analytics-kpi-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.analytics-kpi-value {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.analytics-kpi-sub {
+  font-size: 0.72rem;
+}
+
+.profile-avatar-compact {
+  width: 84px;
+  height: 84px;
 }
 
 .profile-avatar {

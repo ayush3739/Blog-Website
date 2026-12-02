@@ -5,41 +5,42 @@
 {% block body_class %}bg-[#FFFFFF] dark:bg-[#0c0e10] text-[#1E293B] dark:text-[#f6f6f8] font-body selection:bg-primary selection:text-white dark:selection:text-black min-h-screen{% endblock %}
 
 {% block content %}
-<main class="pt-24 max-w-[1440px] mx-auto px-6 profile-grid gap-12">
+<main class="pt-20 max-w-[1440px] mx-auto px-6 profile-grid gap-8">
   <!-- Left Sidebar: Identity & Stats -->
-  <aside class="flex flex-col gap-8 lg:sticky lg:top-24 h-fit">
+  <aside class="flex flex-col gap-4 lg:sticky lg:top-20 h-fit">
     <!-- User Identity Section -->
-    <div class="profile-card flex flex-col items-start gap-6 p-8 rounded-2xl">
-      <div class="relative">
-        <div class="profile-image-container relative w-48 h-48 rounded-full overflow-hidden p-1">
+    <div class="profile-card flex flex-col items-start gap-3.5 p-5 rounded-2xl">
+      <div class="flex items-center gap-4 w-full">
+        <div class="profile-image-container profile-avatar-compact relative rounded-full overflow-hidden p-1 shrink-0">
           <img alt="{{ user.name }}" class="w-full h-full object-cover rounded-full transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)]" src="{{ user.email | gravatar }}"/>
         </div>
-      </div>
-      <div class="space-y-2">
-        <h1 class="profile-name font-headline text-4xl font-extrabold tracking-tighter leading-none flex items-center gap-3">
-          {{ user.name }}
-          {% if user.is_admin %}
-            <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-300">Admin</span>
+        <div class="min-w-0 flex-1 space-y-1">
+          <h1 class="profile-name font-headline text-xl font-extrabold tracking-tight leading-tight flex items-center flex-wrap gap-2">
+            {{ user.name }}
+            {% if user.is_admin %}
+              <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold border border-green-300">Admin</span>
+            {% endif %}
+          </h1>
+          {% if user.username %}
+            <a href="{{ url_for('public_profile', username=user.username) }}" class="block font-mono text-[#F5A500] text-xs tracking-tight font-bold hover:underline truncate">
+              @{{ user.username }}
+            </a>
           {% endif %}
-        </h1>
-        {% if user.username %}
-          <a href="{{ url_for('public_profile', username=user.username) }}" class="inline-block font-mono text-[#F5A500] text-sm tracking-tight font-bold hover:underline">
-            @{{ user.username }}
-          </a>
-        {% endif %}
-        <p class="font-mono text-xs text-[#5c5b5b] dark:text-[#aaabad] tracking-tight">{{ user.email }}</p>
+          <p class="font-mono text-[11px] text-[#5c5b5b] dark:text-[#aaabad] tracking-tight truncate">{{ user.email }}</p>
+        </div>
       </div>
-      <p class="profile-bio font-body leading-relaxed text-lg italic">
+
+      <p class="profile-bio font-body leading-snug text-sm italic">
         {% if user.bio %}
           "{{ user.bio }}"
         {% else %}
           This user hasn't added a bio yet.
         {% endif %}
       </p>
-      <a href="{{ url_for('edit_profile') }}" class="profile-edit-btn w-full py-3 px-6 rounded-lg font-bold uppercase  tracking-widest text-xs transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]">
+      <a href="{{ url_for('edit_profile') }}" class="profile-edit-btn w-full py-2 px-4 rounded-lg font-bold uppercase tracking-widest text-[11px] transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] text-center">
         Edit Profile
       </a>
-      <div class="profile-member-date flex items-center gap-2 text-xs uppercase tracking-widest font-bold">
+      <div class="profile-member-date flex items-center gap-2 text-[11px] uppercase tracking-widest font-bold">
         <span class="material-symbols-outlined text-sm">calendar_today</span>
         {% if user.created_at %}
           Member Since {{ user.created_at.strftime('%b %Y') }}
@@ -49,35 +50,34 @@
       </div>
     </div>
 
-    <!-- Stats Bar -->
-    <div class="profile-stats-card p-6 rounded-2xl space-y-4">
-      <div class="flex justify-between items-center group cursor-pointer">
-        <span class="profile-stat-label text-xs uppercase tracking-widest font-bold group-hover:text-[#F5A500] transition-colors">Posts</span>
+    <!-- Stats Bar (Compact 2-Column) -->
+    <div class="profile-stats-card p-4 rounded-2xl grid grid-cols-2 gap-4">
+      <div class="flex flex-col items-start cursor-pointer" onclick="showTab('posts')">
+        <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Posts</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ user.posts | length }}</span>
       </div>
-      <div class="profile-stat-divider h-px"></div>
-      <div class="flex justify-between items-center group cursor-pointer">
-        <span class="profile-stat-label text-xs uppercase tracking-widest font-bold group-hover:text-[#F5A500] transition-colors">Comments</span>
+      <div class="flex flex-col items-start cursor-pointer" onclick="showTab('comments')">
+        <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Comments</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ user.comments | length }}</span>
       </div>
     </div>
 
     <!-- Side Navigation (Desktop) -->
-    <div class="hidden md:flex flex-col gap-2 py-4">
-      <div class="profile-sidenav-active flex items-center gap-4 px-4 py-3 rounded-lg mx-2 transition-all duration-200">
-        <span class="material-symbols-outlined">person</span>
+    <div class="hidden md:flex flex-col gap-1 py-1">
+      <div class="profile-sidenav-active flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200">
+        <span class="material-symbols-outlined text-lg">person</span>
         <span class="font-headline font-semibold tracking-tight">Profile</span>
       </div>
-      <button type="button" class="profile-sidenav-link flex items-center gap-4 px-4 py-3 mx-2 rounded-lg transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('posts')">
-        <span class="material-symbols-outlined">description</span>
+      <button type="button" class="profile-sidenav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('posts')">
+        <span class="material-symbols-outlined text-lg">description</span>
         <span class="font-headline font-semibold tracking-tight">Posts</span>
       </button>
-      <button type="button" class="profile-sidenav-link flex items-center gap-4 px-4 py-3 mx-2 rounded-lg transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('bookmarks')">
-        <span class="material-symbols-outlined">bookmark</span>
+      <button type="button" class="profile-sidenav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('bookmarks')">
+        <span class="material-symbols-outlined text-lg">bookmark</span>
         <span class="font-headline font-semibold tracking-tight">Bookmarks</span>
       </button>
-      <button type="button" class="profile-sidenav-link flex items-center gap-4 px-4 py-3 mx-2 rounded-lg transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('analytics')">
-        <span class="material-symbols-outlined">analytics</span>
+      <button type="button" class="profile-sidenav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('analytics')">
+        <span class="material-symbols-outlined text-lg">analytics</span>
         <span class="font-headline font-semibold tracking-tight">Analytics</span>
       </button>
     </div>
@@ -206,47 +206,47 @@
     <div id="tab-content-analytics" class="flex flex-col gap-4" style="display:none;">
       <!-- Row 1: 4-Card Bento KPI Strip -->
       <div class="analytics-bento-kpi">
-        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
+        <div class="profile-stats-card p-4 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Likes</span>
+            <span class="analytics-kpi-label text-[#5c5b5b] dark:text-[#aaabad]">Likes</span>
             <span class="material-symbols-outlined text-[#F5A500] text-lg">favorite</span>
           </div>
           <div>
-            <p class="font-headline text-3xl font-extrabold text-[#F5A500] leading-none">{{ analytics.total_likes }}</p>
-            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_likes_per_post }} avg / post</p>
+            <p class="analytics-kpi-value text-[#F5A500]">{{ analytics.total_likes }}</p>
+            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_likes_per_post }} avg / post</p>
           </div>
         </div>
 
-        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
+        <div class="profile-stats-card p-4 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Bookmarks</span>
+            <span class="analytics-kpi-label text-[#5c5b5b] dark:text-[#aaabad]">Bookmarks</span>
             <span class="material-symbols-outlined text-[#F5A500] text-lg">bookmark</span>
           </div>
           <div>
-            <p class="font-headline text-3xl font-extrabold leading-none">{{ analytics.total_bookmarks_received }}</p>
-            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_bookmarks_per_post }} avg / post</p>
+            <p class="analytics-kpi-value">{{ analytics.total_bookmarks_received }}</p>
+            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_bookmarks_per_post }} avg / post</p>
           </div>
         </div>
 
-        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
+        <div class="profile-stats-card p-4 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Comments</span>
+            <span class="analytics-kpi-label text-[#5c5b5b] dark:text-[#aaabad]">Comments</span>
             <span class="material-symbols-outlined text-[#F5A500] text-lg">forum</span>
           </div>
           <div>
-            <p class="font-headline text-3xl font-extrabold leading-none">{{ analytics.total_comments_received }}</p>
-            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">Across {{ analytics.total_posts }} posts</p>
+            <p class="analytics-kpi-value">{{ analytics.total_comments_received }}</p>
+            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">Across {{ analytics.total_posts }} posts</p>
           </div>
         </div>
 
-        <div class="profile-stats-card p-5 rounded-2xl flex flex-col justify-between gap-2">
+        <div class="profile-stats-card p-4 rounded-2xl flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[0.62rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">Read Volume</span>
+            <span class="analytics-kpi-label text-[#5c5b5b] dark:text-[#aaabad]">Read Volume</span>
             <span class="material-symbols-outlined text-[#F5A500] text-lg">schedule</span>
           </div>
           <div>
-            <p class="font-headline text-3xl font-extrabold leading-none">{{ analytics.total_read_minutes }}m</p>
-            <p class="text-[0.7rem] text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_read_time }}m avg read</p>
+            <p class="analytics-kpi-value">{{ analytics.total_read_minutes }}m</p>
+            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_read_time }}m avg read</p>
           </div>
         </div>
       </div>
@@ -254,9 +254,9 @@
       <!-- Row 2: 2-Column Bento Charts -->
       <div class="analytics-bento-charts">
         <div class="profile-stats-card p-5 rounded-2xl flex flex-col gap-3 min-w-0">
-          <div class="flex items-center justify-between">
-            <h3 class="font-headline text-sm font-extrabold uppercase tracking-wider">Top Posts Engagement</h3>
-            <span class="text-[0.62rem] uppercase tracking-widest font-bold text-[#F5A500]">Likes • Saves • Replies</span>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="analytics-card-title">Top Posts Engagement</h3>
+            <span class="analytics-card-meta text-[#F5A500]">Likes • Saves • Replies</span>
           </div>
           {% if analytics.top_posts %}
           <div class="analytics-chart-wrap">
@@ -268,9 +268,9 @@
         </div>
 
         <div class="profile-stats-card p-5 rounded-2xl flex flex-col gap-3 min-w-0">
-          <div class="flex items-center justify-between">
-            <h3 class="font-headline text-sm font-extrabold uppercase tracking-wider">Category Mix</h3>
-            <span class="text-[0.62rem] uppercase tracking-widest font-bold text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.total_posts }} Posts</span>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="analytics-card-title">Category Mix</h3>
+            <span class="analytics-card-meta text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.total_posts }} Posts</span>
           </div>
           {% if analytics.categories %}
           <div class="analytics-chart-wrap">
@@ -284,9 +284,9 @@
 
       <!-- Row 3: Compact Top Performing Posts -->
       <div class="profile-stats-card p-5 rounded-2xl space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-headline text-sm font-extrabold uppercase tracking-wider">Top Performing Posts</h3>
-          <span class="text-[0.62rem] uppercase tracking-widest font-bold text-[#5c5b5b] dark:text-[#aaabad]">Click to open</span>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="analytics-card-title">Top Performing Posts</h3>
+          <span class="analytics-card-meta text-[#5c5b5b] dark:text-[#aaabad]">Top 5</span>
         </div>
         {% if analytics.top_posts %}
         <div class="flex flex-col gap-2">
