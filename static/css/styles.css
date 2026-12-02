@@ -1718,12 +1718,12 @@ html.dark {
 ══════════════════════════════════════════════════════════════════ */
 .profile-grid {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
 }
 
 @media (max-width: 1024px) {
   .profile-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

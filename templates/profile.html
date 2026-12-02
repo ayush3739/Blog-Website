@@ -84,7 +84,7 @@
   </aside>
 
   <!-- Right Content Area: Tabs & Posts -->
-  <section class="flex flex-col gap-8 pb-24">
+  <section class="flex flex-col gap-8 pb-24 min-w-0">
     <!-- Tabbed Navigation -->
     <div class="profile-tabs flex gap-10 overflow-x-auto no-scrollbar">
       <button id="tab-posts" class="profile-tab-active pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline" onclick="showTab('posts')">
@@ -116,7 +116,7 @@
           </a>
           <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ post.subtitle }}</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           {% if current_user.is_authenticated %}
           <a href="{{ url_for('edit_post', post_id=post.id) }}" class="profile-action-btn p-2 transition-colors">
             <span class="material-symbols-outlined text-lg">edit</span>
