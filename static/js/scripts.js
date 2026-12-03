@@ -313,3 +313,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
   if (backdrop) backdrop.addEventListener('click', closeModal);
 });
+
+// Progressive image skeleton placeholder -> smooth fade-in
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('img[data-skeleton-img]').forEach((img) => {
+    const container = img.closest('.img-skeleton');
+    const reveal = () => {
+      img.classList.add('is-loaded');
+      if (container) container.classList.remove('img-skeleton');
+    };
+    const handleError = () => {
+      if (container) container.classList.remove('img-skeleton');
+    };
+    if (img.complete && img.naturalWidth > 0) {
+      reveal();
+    } else {
+      img.addEventListener('load', reveal, { once: true });
+      img.addEventListener('error', handleError, { once: true });
+    }
+  });
+});

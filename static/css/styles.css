@@ -1810,6 +1810,46 @@ html.dark {
   height: 84px;
 }
 
+/* Shimmer Skeleton Placeholder & Image Fade-in */
+@keyframes blogpyShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.img-skeleton {
+  background: linear-gradient(90deg, #eceef0 25%, #f7f8fa 50%, #eceef0 75%);
+  background-size: 200% 100%;
+  animation: blogpyShimmer 1.4s infinite linear;
+}
+
+.dark .img-skeleton {
+  background: linear-gradient(90deg, #111316 25%, #1b1f24 50%, #111316 75%);
+  background-size: 200% 100%;
+  animation: blogpyShimmer 1.4s infinite linear;
+}
+
+.img-fade {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.img-fade.is-loaded {
+  opacity: 1;
+}
+
+.hero-img-fade {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.hero-img-fade.is-loaded {
+  opacity: 0.6;
+}
+
+.dark .hero-img-fade.is-loaded {
+  opacity: 0.4;
+}
+
 .analytics-top-post-row {
   display: flex;
   align-items: center;
