@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, HiddenField, SelectMultipleField, SelectField, TextAreaField
-from wtforms.validators import DataRequired, URL, ValidationError, Length
+from wtforms import StringField, SubmitField, HiddenField, SelectMultipleField, SelectField, TextAreaField, IntegerField
+from wtforms.validators import DataRequired, URL, ValidationError, Length, Optional
 from wtforms.widgets import ListWidget, CheckboxInput
 from flask_ckeditor import CKEditorField
 
@@ -22,6 +22,9 @@ class CreatePostForm(FlaskForm):
         widget=ListWidget(prefix_label=False),
         option_widget=CheckboxInput(),
     )
+    series_id = SelectField("Series (Optional)", coerce=int, validate_choice=False)
+    new_series_title = StringField("Or Create New Series", validators=[Optional(), Length(max=200)])
+    series_order = IntegerField("Part Number", validators=[Optional()])
     submit = SubmitField("Submit Post")
 
 

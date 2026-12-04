@@ -24,3 +24,4 @@ class User(UserMixin, db.Model):
     community_posts = relationship("CommunityPost", back_populates="author")
     community_comments = relationship("CommunityComment", back_populates="author")
     community_likes = relationship("CommunityLike", back_populates="user")
+    series_list = relationship("Series", back_populates="author")

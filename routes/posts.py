@@ -10,13 +10,34 @@ from sqlalchemy.orm import selectinload
 
 from extensions import db, limiter
 from forms import CreatePostForm, CommentForm, newsletterForm
-from models import BlogPost, Like, BookMark, Category, Tag, Comments
+from models import BlogPost, Like, BookMark, Category, Tag, Comments, Series
 from utils import generate_unique_post_slug
 
 # Global storage for caching trending posts and category IDs
 trending_cache = {"posts": [], "last_updated": 0}
 category_id_cache = {}
 TRENDING_CACHE_TTL = 900  # 15 min
+
+
+def _resolve_post_series(form: CreatePostForm, author_id: int) -> tuple[int | None, int | None]:
+    """Return (series_id, series_order) from form selection or newly created series."""
+    new_title = (form.new_series_title.data or "").strip()
+    order = form.series_order.data
+    if new_title:
+        series = Series(
+            title=new_title,
+            slug=generate_unique_post_slug(new_title, db, Series),
+            author_id=author_id,
+        )
+        db.session.add(series)
+        db.session.flush()
+        return series.id, order or 1
+    sid = form.series_id.data or 0
+    if sid > 0:
+        series = db.session.get(Series, sid)
+        if series and (series.author_id == author_id or current_user.is_admin):
+            return series.id, order
+    return None, None
 
 
 def register_post_routes(app) -> None:
@@ -217,6 +238,25 @@ def register_post_routes(app) -> None:
                 comments_pagination=comments_pagination,
             )
 
+        series_posts = []
+        prev_part = None
+        next_part = None
+        current_part_index = None
+        if requested_post.series_id:
+            series_posts = db.session.execute(
+                db.select(BlogPost)
+                .where(BlogPost.series_id == requested_post.series_id)
+                .order_by(BlogPost.series_order.asc(), BlogPost.id.asc())
+            ).scalars().all()
+            for idx, sp in enumerate(series_posts):
+                if sp.id == requested_post.id:
+                    current_part_index = idx + 1
+                    if idx > 0:
+                        prev_part = series_posts[idx - 1]
+                    if idx + 1 < len(series_posts):
+                        next_part = series_posts[idx + 1]
+                    break
+
         return render_template(
             "post.html",
             post=requested_post,
@@ -226,6 +266,10 @@ def register_post_routes(app) -> None:
             logged_in=current_user.is_authenticated,
             user_liked=user_liked,
             user_marked=user_marked,
+            series_posts=series_posts,
+            prev_part=prev_part,
+            next_part=next_part,
+            current_part_index=current_part_index,
         )
 
     @app.route("/new-post", methods=["GET", "POST"])
@@ -237,10 +281,15 @@ def register_post_routes(app) -> None:
             (c.id, c.name) for c in db.session.execute(db.select(Category)).scalars().all()
         ]
         form.tags.choices = [(t.id, t.name) for t in db.session.execute(db.select(Tag)).scalars().all()]
+        user_series = db.session.execute(
+            db.select(Series).where(Series.author_id == current_user.id).order_by(Series.id.desc())
+        ).scalars().all()
+        form.series_id.choices = [(0, "— None (Standalone Post) —")] + [(s.id, s.title) for s in user_series]
         if form.validate_on_submit():
             body_text = form.body.data or ""
             word_count = len(body_text.split())
             read_time = max(1, math.ceil(word_count / 200))
+            resolved_series_id, resolved_series_order = _resolve_post_series(form, current_user.id)
             new_post = BlogPost(
                 title=form.title.data,
                 slug=generate_unique_post_slug(form.title.data, db, BlogPost),
@@ -251,6 +300,8 @@ def register_post_routes(app) -> None:
                 date=date.today().strftime("%B %d, %Y"),
                 read_time=read_time,
                 category_id=form.category.data,
+                series_id=resolved_series_id,
+                series_order=resolved_series_order,
             )
             db.session.add(new_post)
             selected_tags = db.session.execute(db.select(Tag).where(Tag.id.in_(form.tags.data))).scalars().all()
@@ -275,6 +326,8 @@ def register_post_routes(app) -> None:
             body=post.body,
             category=post.category_id,
             tags=[t.id for t in post.tags],
+            series_id=post.series_id or 0,
+            series_order=post.series_order,
         )
         edit_form.category.choices = [
             (c.id, c.name)
@@ -284,6 +337,11 @@ def register_post_routes(app) -> None:
             (t.id, t.name)
             for t in db.session.execute(db.select(Tag)).scalars().all()
         ]
+        series_query = db.select(Series).order_by(Series.id.desc())
+        if not current_user.is_admin:
+            series_query = series_query.where(Series.author_id == post.author_id)
+        avail_series = db.session.execute(series_query).scalars().all()
+        edit_form.series_id.choices = [(0, "— None (Standalone Post) —")] + [(s.id, s.title) for s in avail_series]
 
         if edit_form.validate_on_submit():
             if post.title != edit_form.title.data or not post.slug:
@@ -293,6 +351,9 @@ def register_post_routes(app) -> None:
             post.img_url = edit_form.img_url.data
             post.body = edit_form.body.data
             post.category_id = edit_form.category.data
+            resolved_series_id, resolved_series_order = _resolve_post_series(edit_form, post.author_id)
+            post.series_id = resolved_series_id
+            post.series_order = resolved_series_order
 
             selected_tags = db.session.execute(
                 db.select(Tag).where(Tag.id.in_(edit_form.tags.data))
@@ -312,3 +373,31 @@ def register_post_routes(app) -> None:
         db.session.commit()
 
         return redirect(url_for('get_all_posts'))
+
+    @app.route("/series")
+    def series_list():
+        all_series = db.session.execute(
+            db.select(Series)
+            .options(selectinload(Series.author), selectinload(Series.posts))
+            .order_by(Series.id.desc())
+        ).scalars().all()
+        return render_template(
+            "series_list.html",
+            series_list=all_series,
+            logged_in=current_user.is_authenticated,
+        )
+
+    @app.route("/series/<string:slug>")
+    def series_detail(slug):
+        series = db.session.execute(
+            db.select(Series)
+            .options(selectinload(Series.author), selectinload(Series.posts))
+            .where(Series.slug == slug)
+        ).scalar_one_or_none()
+        if not series:
+            abort(404)
+        return render_template(
+            "series_detail.html",
+            series=series,
+            logged_in=current_user.is_authenticated,
+        )

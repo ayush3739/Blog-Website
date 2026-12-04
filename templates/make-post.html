@@ -77,6 +77,25 @@
         </div>
       </div>
 
+      <!-- Series Section (Optional) -->
+      <div class="create-post-panel p-8 space-y-5">
+        <h3 class="create-post-panel-title font-headline text-lg font-bold tracking-tight">Series (Optional)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label for="series_id" class="block text-xs font-bold uppercase tracking-widest mb-2 create-post-label">Existing Series</label>
+            {{ form.series_id(class="w-full p-3 bg-[#f8f9fa] dark:bg-[#111415] border-none rounded font-label text-sm focus:ring-0") }}
+          </div>
+          <div>
+            <label for="series_order" class="block text-xs font-bold uppercase tracking-widest mb-2 create-post-label">Part #</label>
+            {{ form.series_order(class="w-full p-3 bg-[#f8f9fa] dark:bg-[#111415] border-none rounded font-label text-sm focus:ring-0", placeholder="e.g. 1") }}
+          </div>
+        </div>
+        <div>
+          <label for="new_series_title" class="block text-xs font-bold uppercase tracking-widest mb-2 create-post-label">Or Start a New Series</label>
+          {{ form.new_series_title(class="w-full p-3 bg-[#f8f9fa] dark:bg-[#111415] border-none rounded font-label text-sm focus:ring-0", placeholder="e.g. Building Production RAG & AI Agents") }}
+        </div>
+      </div>
+
       <!-- Publish Controls -->
       <div class="create-post-panel-primary p-8 space-y-6">
         <h3 class="create-post-panel-title font-headline text-xl font-bold tracking-tight border-b pb-4">Status & Visibility</h3>

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ series.title }} | BlogPy Series{% endblock %}
+
+{% block content %}
+<main class="max-w-4xl mx-auto px-4 sm:px-8 pt-28 pb-24">
+  <div class="mb-6">
+    <a href="{{ url_for('series_list') }}" class="community-reply-link text-[#F5A500]">
+      <span class="material-symbols-outlined text-sm">arrow_back</span>
+      <span>All Series</span>
+    </a>
+  </div>
+
+  <header class="p-8 rounded-2xl border mb-10" style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <span class="community-flair">{{ series.posts | length }} {{ 'Part' if (series.posts | length) == 1 else 'Parts' }}</span>
+      <a href="{{ url_for('public_profile', username=series.author.username) }}" class="font-mono text-xs font-bold hover:text-[#F5A500]" style="color:var(--color-on-surface-variant)">
+        @{{ series.author.username }}
+      </a>
+      <span class="text-xs font-bold" style="color:var(--color-on-surface-variant)">
+        {{ series.posts | sum(attribute='read_time') }} min total read
+      </span>
+    </div>
+    <h1 class="font-headline text-3xl sm:text-4xl font-extrabold tracking-tight mb-3" style="color:var(--color-on-surface)">
+      {{ series.title }}
+    </h1>
+    {% if series.description %}
+      <p class="text-base" style="color:var(--color-on-surface-variant)">{{ series.description }}</p>
+    {% endif %}
+  </header>
+
+  <section class="space-y-4">
+    {% for post in series.posts %}
+    <a href="{{ url_for('show_post', slug=post.slug) }}"
+       class="group flex items-center gap-5 p-6 rounded-xl border transition-all hover:border-[#F5A500]"
+       style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+      <div class="w-10 h-10 rounded-full flex items-center justify-center font-headline font-black text-sm shrink-0 bg-[#F5A500]/15 text-[#F5A500]">
+        {{ loop.index }}
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-3 mb-1 text-xs font-bold" style="color:var(--color-on-surface-variant)">
+          <span>Part {{ loop.index }}</span>
+          <span>{{ post.read_time }} min read</span>
+          <span>{{ post.date }}</span>
+        </div>
+        <h2 class="font-headline text-xl font-bold group-hover:text-[#F5A500] transition-colors truncate" style="color:var(--color-on-surface)">
+          {{ post.title }}
+        </h2>
+        <p class="text-sm truncate mt-1" style="color:var(--color-on-surface-variant)">{{ post.subtitle }}</p>
+      </div>
+      <span class="material-symbols-outlined text-[#F5A500] opacity-75 group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
+    </a>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

@@ -76,9 +76,51 @@
         {% include '_like-share.html' %}
       </div>
 
+      {% if post.series and series_posts %}
+      <div class="mb-10 p-6 rounded-xl border" style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <a href="{{ url_for('series_detail', slug=post.series.slug) }}" class="text-xs font-black uppercase tracking-widest text-[#F5A500] hover:underline">
+            Series: {{ post.series.title }}
+          </a>
+          <span class="text-xs font-bold" style="color:var(--color-on-surface-variant)">
+            Part {{ current_part_index or 1 }} of {{ series_posts | length }}
+          </span>
+        </div>
+        <div class="space-y-1.5">
+          {% for sp in series_posts %}
+          <a href="{{ url_for('show_post', slug=sp.slug) }}"
+             class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition-colors {% if sp.id == post.id %}font-bold bg-[#F5A500]/15 text-[#F5A500]{% else %}hover:bg-black/5 dark:hover:bg-white/5{% endif %}"
+             {% if sp.id != post.id %}style="color:var(--color-on-surface)"{% endif %}>
+            <span class="truncate">{{ loop.index }}. {{ sp.title }}</span>
+            <span class="text-xs shrink-0" style="color:var(--color-on-surface-variant)">{{ sp.read_time }} min</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
       <div class="article-content">
         {{ post.body | safe }}
       </div>
+
+      {% if prev_part or next_part %}
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {% if prev_part %}
+        <a href="{{ url_for('show_post', slug=prev_part.slug) }}" class="p-4 rounded-xl border transition-colors hover:border-[#F5A500]" style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+          <span class="block text-[0.65rem] font-bold uppercase tracking-widest mb-1" style="color:var(--color-on-surface-variant)">← Previous Part</span>
+          <span class="font-headline font-bold text-sm line-clamp-1" style="color:var(--color-on-surface)">{{ prev_part.title }}</span>
+        </a>
+        {% else %}
+        <div></div>
+        {% endif %}
+        {% if next_part %}
+        <a href="{{ url_for('show_post', slug=next_part.slug) }}" class="p-4 rounded-xl border text-right transition-colors hover:border-[#F5A500]" style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+          <span class="block text-[0.65rem] font-bold uppercase tracking-widest mb-1 text-[#F5A500]">Next Part →</span>
+          <span class="font-headline font-bold text-sm line-clamp-1" style="color:var(--color-on-surface)">{{ next_part.title }}</span>
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
     <!-- ✅ Tags go here -->
     <div class="mt-20 pt-12 border-t border-black/5 dark:border-[#46484a]/10 flex flex-wrap gap-3">
       {% if post.tags %}

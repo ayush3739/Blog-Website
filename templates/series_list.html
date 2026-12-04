@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}BlogPy | Learning Series{% endblock %}
+
+{% block content %}
+<main class="max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-24">
+  <header class="mb-12">
+    <p class="text-xs font-black uppercase tracking-[0.2em] text-[#F5A500] mb-2">Structured Learning Paths</p>
+    <h1 class="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight mb-3" style="color:var(--color-on-surface)">
+      Multi-Part <span class="text-[#F5A500]">Series</span>
+    </h1>
+    <p class="text-base max-w-2xl" style="color:var(--color-on-surface-variant)">
+      Deep-dive technical guides organized in reading order so you can follow a topic from fundamentals to production.
+    </p>
+  </header>
+
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {% for s in series_list %}
+    <a href="{{ url_for('series_detail', slug=s.slug) }}"
+       class="group p-7 rounded-2xl border transition-all hover:border-[#F5A500] flex flex-col justify-between gap-4"
+       style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+      <div>
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <span class="community-flair">{{ s.posts | length }} {{ 'Part' if (s.posts | length) == 1 else 'Parts' }}</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--color-on-surface-variant)">@{{ s.author.username }}</span>
+        </div>
+        <h2 class="font-headline text-2xl font-extrabold tracking-tight group-hover:text-[#F5A500] transition-colors mb-2" style="color:var(--color-on-surface)">
+          {{ s.title }}
+        </h2>
+        {% if s.description %}
+          <p class="text-sm line-clamp-2" style="color:var(--color-on-surface-variant)">{{ s.description }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t text-xs font-bold" style="border-color:var(--color-outline-variant); color:var(--color-on-surface-variant)">
+        <span>{{ s.posts | sum(attribute='read_time') }} min total read</span>
+        <span class="text-[#F5A500] inline-flex items-center gap-1">
+          Start Reading
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </a>
+    {% else %}
+    <div class="md:col-span-2 text-center py-16 rounded-2xl border" style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant);">
+      <span class="material-symbols-outlined text-5xl text-[#F5A500]/50 mb-3">menu_book</span>
+      <p class="font-headline font-bold text-lg mb-1" style="color:var(--color-on-surface)">No series published yet</p>
+      <p class="text-sm" style="color:var(--color-on-surface-variant)">Authors can group multi-part posts into a series when creating or editing a post.</p>
+    </div>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

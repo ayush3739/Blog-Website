@@ -1,5 +1,6 @@
 import os
 from flask import Flask
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from config import configure_app, get_instance_path
@@ -23,6 +24,13 @@ def create_app() -> Flask:
     with app.app_context():
         try:
             db.create_all()
+            inspector = inspect(db.engine)
+            blog_cols = {col["name"] for col in inspector.get_columns("blog_posts")}
+            if "series_id" not in blog_cols:
+                db.session.execute(text("ALTER TABLE blog_posts ADD COLUMN series_id INTEGER REFERENCES series(id)"))
+            if "series_order" not in blog_cols:
+                db.session.execute(text("ALTER TABLE blog_posts ADD COLUMN series_order INTEGER"))
+            db.session.commit()
             seed_categories_and_tags(app, db, Category, Tag)
         except SQLAlchemyError as e:
             app.logger.exception("Database initialization failed during startup: %s", e)

@@ -1,4 +1,5 @@
-from sqlalchemy import Integer, String, Text, ForeignKey
+from datetime import datetime
+from sqlalchemy import Integer, String, Text, DateTime, ForeignKey
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 
 from extensions import db
@@ -32,6 +33,27 @@ class BlogPost(db.Model):
     category_id: Mapped[int] = mapped_column(Integer, ForeignKey("categories.id"), nullable=True)
     category = relationship("Category", back_populates="posts")
     tags = relationship("Tag", secondary=post_tags, back_populates="posts")
+
+    series_id: Mapped[int] = mapped_column(Integer, ForeignKey("series.id"), nullable=True)
+    series_order: Mapped[int] = mapped_column(Integer, nullable=True)
+    series = relationship("Series", back_populates="posts")
+
+
+class Series(db.Model):
+    __tablename__ = "series"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    slug: Mapped[str] = mapped_column(String(250), unique=True, nullable=False)
+    description: Mapped[str] = mapped_column(String(500), nullable=True)
+    author_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+    author = relationship("User", back_populates="series_list")
+    posts = relationship(
+        "BlogPost",
+        back_populates="series",
+        order_by="BlogPost.series_order.asc(), BlogPost.id.asc()",
+    )
 
 
 class Category(db.Model):
