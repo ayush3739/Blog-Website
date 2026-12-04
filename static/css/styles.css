@@ -2169,13 +2169,14 @@ html.dark {
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.x-action-btn:hover {
+.x-action-btn:hover,
+.x-action-btn.is-liked,
+.community-like-btn.is-liked {
   color: var(--color-accent-ink);
-  background-color: rgba(245, 165, 0, 0.1);
 }
 
-.x-action-btn.is-liked {
-  color: var(--color-accent-ink);
+.x-action-btn:hover {
+  background-color: rgba(245, 165, 0, 0.1);
 }
 
 .x-sidebar {

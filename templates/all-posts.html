@@ -51,7 +51,7 @@
         <!-- Category Filter -->
         <div class="flex-grow relative md:w-40 min-w-[100px] mr-2">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-base" style="color:var(--color-on-surface-variant)">category</span>
-          <select name="category" class="w-full pl-9 pr-6 py-2 font-semibold border-none rounded appearance-none focus:ring-2 focus:ring-[#F5A500] cursor-pointer text-sm" style="background-color:var(--color-surface); color:var(--color-on-surface)">
+          <select name="category" class="w-full pl-9 pr-8 py-2 font-semibold border-none rounded appearance-none focus:ring-2 focus:ring-[#F5A500] cursor-pointer text-sm" style="background-color:var(--color-surface); color:var(--color-on-surface); padding-right:2.25rem;">
             <option value="">All Categories</option>
             {% for cat in Category.query.order_by(Category.name).all() %}
               <option value="{{ cat.id }}" {% if request.args.get('category') == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
