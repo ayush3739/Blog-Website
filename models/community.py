@@ -22,6 +22,8 @@ class CommunityPost(db.Model):
 
     comments = relationship("CommunityComment", back_populates="post", cascade="all, delete-orphan")
     likes = relationship("CommunityLike", back_populates="post", cascade="all, delete-orphan")
+    poll_options = relationship("CommunityPollOption", back_populates="post", cascade="all, delete-orphan", order_by="CommunityPollOption.id")
+    poll_votes = relationship("CommunityPollVote", back_populates="post", cascade="all, delete-orphan")
 
 
 class CommunityComment(db.Model):
@@ -47,3 +49,22 @@ class CommunityLike(db.Model):
 
     user = relationship("User", back_populates="community_likes")
     post = relationship("CommunityPost", back_populates="likes")
+
+
+class CommunityPollOption(db.Model):
+    __tablename__ = "community_poll_options"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    post_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_posts.id"), nullable=False)
+    text: Mapped[str] = mapped_column(String(160), nullable=False)
+    vote_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    post = relationship("CommunityPost", back_populates="poll_options")
+
+
+class CommunityPollVote(db.Model):
+    __tablename__ = "community_poll_votes"
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), primary_key=True)
+    post_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_posts.id"), primary_key=True)
+    option_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_poll_options.id"), nullable=False)
+
+    post = relationship("CommunityPost", back_populates="poll_votes")

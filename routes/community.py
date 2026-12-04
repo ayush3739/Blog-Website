@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 
 from extensions import admin_only, db, limiter
 from forms import COMMUNITY_FLAIRS, CommunityCommentForm, CommunityPostForm
-from models import CommunityComment, CommunityLike, CommunityPost
+from models import CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost
 
 
 def register_community_routes(app) -> None:
@@ -30,7 +30,10 @@ def register_community_routes(app) -> None:
 
         query = (
             db.select(CommunityPost)
-            .options(selectinload(CommunityPost.author))
+            .options(
+                selectinload(CommunityPost.author),
+                selectinload(CommunityPost.poll_options),
+            )
             .outerjoin(reply_subq, reply_subq.c.post_id == CommunityPost.id)
         )
 
@@ -72,6 +75,7 @@ def register_community_routes(app) -> None:
 
         reply_counts: dict[int, int] = {}
         liked_post_ids: set[int] = set()
+        user_votes: dict[int, int] = {}
         if pagination.items:
             post_ids = [post.id for post in pagination.items]
             count_rows = db.session.execute(
@@ -90,6 +94,13 @@ def register_community_routes(app) -> None:
                         )
                     ).scalars().all()
                 )
+                vote_rows = db.session.execute(
+                    db.select(CommunityPollVote.post_id, CommunityPollVote.option_id).where(
+                        CommunityPollVote.user_id == current_user.id,
+                        CommunityPollVote.post_id.in_(post_ids),
+                    )
+                ).all()
+                user_votes = {pid: oid for pid, oid in vote_rows}
 
         posts_with_counts = [(post, reply_counts.get(post.id, 0)) for post in pagination.items]
 
@@ -102,6 +113,7 @@ def register_community_routes(app) -> None:
             q=q,
             sort=sort_by,
             liked_post_ids=liked_post_ids,
+            user_votes=user_votes,
             form=CommunityPostForm(),
             csrf_token=generate_csrf(),
             logged_in=current_user.is_authenticated,
@@ -122,6 +134,17 @@ def register_community_routes(app) -> None:
                 author=current_user,
             )
             db.session.add(new_post)
+            db.session.flush()
+
+            raw_options = [
+                bleach.clean(opt.strip(), tags=[], strip=True)[:160]
+                for opt in request.form.getlist("poll_options")
+            ]
+            clean_options = [opt for opt in raw_options if opt][:4]
+            if len(clean_options) >= 2:
+                for opt_text in clean_options:
+                    db.session.add(CommunityPollOption(post=new_post, text=opt_text))
+
             db.session.commit()
             flash("Posted to Community!", "success")
             return redirect(url_for("community_thread", post_id=new_post.id))
@@ -136,7 +159,10 @@ def register_community_routes(app) -> None:
     def community_thread(post_id):
         post = db.session.execute(
             db.select(CommunityPost)
-            .options(selectinload(CommunityPost.author))
+            .options(
+                selectinload(CommunityPost.author),
+                selectinload(CommunityPost.poll_options),
+            )
             .where(CommunityPost.id == post_id)
         ).scalar_one_or_none()
         if not post:
@@ -192,6 +218,7 @@ def register_community_routes(app) -> None:
         ).scalar_one()
 
         user_liked = False
+        user_vote_option_id = None
         if current_user.is_authenticated:
             user_liked = (
                 db.session.execute(
@@ -202,6 +229,12 @@ def register_community_routes(app) -> None:
                 ).scalar_one_or_none()
                 is not None
             )
+            user_vote_option_id = db.session.execute(
+                db.select(CommunityPollVote.option_id).where(
+                    CommunityPollVote.user_id == current_user.id,
+                    CommunityPollVote.post_id == post.id,
+                )
+            ).scalar_one_or_none()
 
         return render_template(
             "community/thread.html",
@@ -209,6 +242,7 @@ def register_community_routes(app) -> None:
             comments=comments,
             total_replies=int(total_replies or 0),
             user_liked=user_liked,
+            user_vote_option_id=user_vote_option_id,
             form=form,
             csrf_token=generate_csrf(),
             logged_in=current_user.is_authenticated,
@@ -294,3 +328,63 @@ def register_community_routes(app) -> None:
         post.solved_comment_id = None if post.solved_comment_id == comment.id else comment.id
         db.session.commit()
         return redirect(url_for("community_thread", post_id=post.id))
+
+    @app.route("/community/<int:post_id>/vote/<int:option_id>", methods=["POST"])
+    @limiter.limit("20 per minute")
+    def community_poll_vote(post_id, option_id):
+        is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        if not current_user.is_authenticated:
+            if is_ajax:
+                return jsonify({"error": "auth_required", "message": "Login required to vote."}), 401
+            flash("You need to login to vote.", "error")
+            return redirect(url_for("login"))
+
+        post = db.session.execute(
+            db.select(CommunityPost)
+            .options(selectinload(CommunityPost.poll_options))
+            .where(CommunityPost.id == post_id)
+        ).scalar_one_or_none()
+        if not post:
+            abort(404)
+
+        option = db.session.get(CommunityPollOption, option_id)
+        if not option or option.post_id != post.id:
+            abort(404)
+
+        existing_vote = db.session.execute(
+            db.select(CommunityPollVote).where(
+                CommunityPollVote.user_id == current_user.id,
+                CommunityPollVote.post_id == post.id,
+            )
+        ).scalar_one_or_none()
+
+        if existing_vote:
+            existing_vote.option_id = option.id
+        else:
+            db.session.add(CommunityPollVote(user_id=current_user.id, post_id=post.id, option_id=option.id))
+
+        db.session.flush()
+        for opt in post.poll_options:
+            cnt = db.session.execute(
+                db.select(func.count())
+                .select_from(CommunityPollVote)
+                .where(CommunityPollVote.option_id == opt.id)
+            ).scalar_one()
+            opt.vote_count = int(cnt or 0)
+        db.session.commit()
+
+        total_votes = sum(o.vote_count for o in post.poll_options)
+        if is_ajax:
+            return jsonify({
+                "selected_option_id": option.id,
+                "total_votes": total_votes,
+                "options": [
+                    {
+                        "id": o.id,
+                        "vote_count": o.vote_count,
+                        "pct": round((o.vote_count / total_votes) * 100) if total_votes else 0,
+                    }
+                    for o in post.poll_options
+                ],
+            })
+        return redirect(request.referrer or url_for("community_thread", post_id=post.id))

@@ -3,7 +3,7 @@ from models.user import User
 from models.post import BlogPost, Category, Tag, post_tags
 from models.comment import Comments
 from models.engagement import Like, BookMark, NewsletterSubs
-from models.community import CommunityPost, CommunityComment, CommunityLike
+from models.community import CommunityPost, CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote
 
 __all__ = [
     "db",
@@ -19,4 +19,6 @@ __all__ = [
     "CommunityPost",
     "CommunityComment",
     "CommunityLike",
+    "CommunityPollOption",
+    "CommunityPollVote",
 ]
