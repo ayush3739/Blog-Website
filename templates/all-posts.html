@@ -23,17 +23,17 @@
     {% if logged_in %}
     <div class="flex items-center gap-3 mb-4">
       <a href="{{ url_for('all_posts', feed='all', q=q, sort=sort) }}"
-         class="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest transition-colors {% if feed != 'following' %}bg-[#F5A500] text-[#392700]{% else %}border border-black/15 dark:border-white/15 hover:border-[#F5A500]{% endif %}">
+         class="posts-feed-pill {% if feed != 'following' %}is-active{% endif %}">
         All Posts
       </a>
       <a href="{{ url_for('all_posts', feed='following', q=q, sort=sort) }}"
-         class="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest transition-colors {% if feed == 'following' %}bg-[#F5A500] text-[#392700]{% else %}border border-black/15 dark:border-white/15 hover:border-[#F5A500]{% endif %}">
+         class="posts-feed-pill {% if feed == 'following' %}is-active{% endif %}">
         Following
       </a>
     </div>
     {% endif %}
     <div class="p-4 rounded-lg" style="background-color:var(--color-surface-container-high)">
-      <form action="{{ url_for('all_posts') }}" method="GET" class="w-full flex flex-col md:flex-row gap-2 flex-wrap items-center text-sm justify-between">
+      <form action="{{ url_for('all_posts') }}" method="GET" class="w-full flex flex-col md:flex-row gap-2 items-stretch md:items-center text-sm">
         <input type="hidden" name="feed" value="{{ feed }}">
         <!-- Search -->
         <div class="flex-grow relative min-w-[140px] mr-2">
@@ -107,13 +107,19 @@
         {% for post in posts.items %}
         <a href="{{ url_for('show_post', slug=post.slug) }}" class="group block border-b py-10 transition-colors hover:bg-[var(--color-surface-variant)]/10 -mx-4 px-4 rounded-lg" style="border-color:var(--color-outline-variant)">
           <div class="flex flex-col md:flex-row items-baseline justify-between gap-2 mb-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-widest opacity-60" style="color:var(--color-on-surface-variant)">{{ post.date }}</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold opacity-70" style="color:var(--color-on-surface-variant)">{{ post.date }}</span>
               {% if post.category %}
-                <span class="ml-2 px-2 py-1 rounded bg-[#F5A500]/10 text-[#F5A500] text-xs font-bold uppercase tracking-widest">{{ post.category.name }}</span>
+                <span class="px-2.5 py-0.5 rounded bg-[#F5A500]/10 text-xs font-bold" style="color:var(--color-accent-ink)">{{ post.category.name }}</span>
+              {% endif %}
+              {% if post.series %}
+                <span class="series-badge-pill">
+                  <span class="material-symbols-outlined text-xs">menu_book</span>
+                  <span>Series · Part {{ post.series_order or 1 }}</span>
+                </span>
               {% endif %}
             </div>
-            <span class="text-xs font-bold uppercase tracking-widest opacity-60" style="color:var(--color-on-surface-variant)">{{ post.read_time }} min read</span>
+            <span class="text-xs font-bold opacity-70 shrink-0" style="color:var(--color-on-surface-variant)">{{ post.read_time }} min read</span>
           </div>
           
           <h2 class="text-3xl font-headline font-bold mb-3 group-hover:text-[#F5A500] transition-colors" style="color:var(--color-on-surface)">

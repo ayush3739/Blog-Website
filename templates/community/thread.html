@@ -3,7 +3,7 @@
 {% block title %}{{ post.title }} | BlogPy Community{% endblock %}
 
 {% macro render_community_reply(reply, post, form, logged_in, csrf_token, is_nested=False) %}
-<div class="x-reply-row {% if post.solved_comment_id == reply.id %}is-accepted{% endif %} {% if is_nested %}pl-10 sm:pl-14{% endif %}">
+<div class="x-reply-row {% if post.solved_comment_id == reply.id %}is-accepted{% endif %} {% if is_nested %}is-nested{% endif %}">
   <a href="{{ url_for('public_profile', username=reply.author.username) }}" class="shrink-0">
     <img src="{{ reply.author.email | gravatar }}" alt="@{{ reply.author.username }}" class="community-avatar">
   </a>
@@ -52,7 +52,7 @@
                 class="w-full p-3 rounded-xl border text-sm focus:ring-2 focus:ring-[#F5A500]"
                 style="background-color:var(--color-surface-container-high); border-color:var(--color-outline-variant); color:var(--color-on-surface)"></textarea>
       <div class="flex justify-end">
-        <button type="submit" class="px-4 py-1.5 rounded-full bg-[#F5A500] text-[#392700] text-xs font-extrabold uppercase tracking-wider cursor-pointer border-0">Reply</button>
+        <button type="submit" class="x-btn-pill">Reply</button>
       </div>
     </form>
     {% endif %}
@@ -171,7 +171,7 @@
     {% endif %}
 
     <!-- X-Style Action Bar -->
-    <div class="mt-5 pt-3 border-t flex flex-wrap items-center justify-between gap-4" style="border-color:var(--color-outline-variant)">
+    <div class="mt-5 pt-3 border-t flex flex-wrap items-center justify-between gap-4" style="border-color:var(--color-outline-variant); margin-top:1.25rem;">
       <div class="flex items-center gap-6">
         <span class="x-action-btn" style="cursor:default;">
           <span class="material-symbols-outlined text-[19px]">chat_bubble_outline</span>
@@ -229,12 +229,9 @@
           <textarea id="community-main-reply" name="comment" rows="2" maxlength="500" required
                     aria-label="Post your reply"
                     placeholder="Post your reply..."
-                    class="w-full bg-transparent border-0 p-0 text-sm resize-none focus:ring-0 focus:outline-none"
-                    style="color:var(--color-on-surface)"></textarea>
+                    class="x-input-clean text-sm resize-none"></textarea>
           <div class="flex justify-end">
-            <button type="submit" class="px-5 py-1.5 rounded-full bg-[#F5A500] text-[#392700] text-xs font-extrabold uppercase tracking-wider cursor-pointer border-0 hover:brightness-105 transition-all">
-              Reply
-            </button>
+            <button type="submit" class="x-btn-pill">Reply</button>
           </div>
         </div>
       </form>

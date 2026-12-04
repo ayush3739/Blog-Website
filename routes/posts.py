@@ -386,31 +386,3 @@ def register_post_routes(app) -> None:
         db.session.commit()
 
         return redirect(url_for('get_all_posts'))
-
-    @app.route("/series")
-    def series_list():
-        all_series = db.session.execute(
-            db.select(Series)
-            .options(selectinload(Series.author), selectinload(Series.posts))
-            .order_by(Series.id.desc())
-        ).scalars().all()
-        return render_template(
-            "series_list.html",
-            series_list=all_series,
-            logged_in=current_user.is_authenticated,
-        )
-
-    @app.route("/series/<string:slug>")
-    def series_detail(slug):
-        series = db.session.execute(
-            db.select(Series)
-            .options(selectinload(Series.author), selectinload(Series.posts))
-            .where(Series.slug == slug)
-        ).scalar_one_or_none()
-        if not series:
-            abort(404)
-        return render_template(
-            "series_detail.html",
-            series=series,
-            logged_in=current_user.is_authenticated,
-        )

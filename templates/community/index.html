@@ -25,30 +25,26 @@
         <input id="community-title" type="text" name="title" maxlength="160" required
                aria-label="Discussion title"
                placeholder="Headline or question..."
-               class="w-full bg-transparent border-0 p-0 font-headline font-bold text-base focus:ring-0 focus:outline-none"
-               style="color:var(--color-on-surface)">
+               class="x-input-clean font-headline font-bold text-base">
         <textarea id="community-body" name="body" rows="2" minlength="10" maxlength="2000" required
                   aria-label="Discussion details"
                   placeholder="What are you building? Use ```code``` for blocks, @username to mention, or /post/slug to embed a post..."
-                  class="w-full bg-transparent border-0 p-0 text-sm resize-none focus:ring-0 focus:outline-none"
-                  style="color:var(--color-on-surface)"></textarea>
+                  class="x-input-clean text-sm resize-none"></textarea>
 
         <!-- Optional Poll Fields (collapsed by default) -->
         <div id="x-poll-builder" class="hidden pt-2 space-y-2 border-t" style="border-color:var(--color-outline-variant)">
-          <p class="text-[0.7rem] font-bold uppercase tracking-wider text-[#F5A500]">Poll / MCQ Options (2–4)</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" name="poll_opt_1" aria-label="Poll option 1" maxlength="120" placeholder="Option 1" class="w-full px-3 py-1.5 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-            <input type="text" name="poll_opt_2" aria-label="Poll option 2" maxlength="120" placeholder="Option 2" class="w-full px-3 py-1.5 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-            <input type="text" name="poll_opt_3" aria-label="Poll option 3" maxlength="120" placeholder="Option 3 (optional)" class="w-full px-3 py-1.5 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-            <input type="text" name="poll_opt_4" aria-label="Poll option 4" maxlength="120" placeholder="Option 4 (optional)" class="w-full px-3 py-1.5 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+          <p class="text-[0.7rem] font-bold text-[#F5A500]">Poll / MCQ Options (2–4)</p>
+          <div class="x-poll-grid">
+            <input type="text" name="poll_opt_1" aria-label="Poll option 1" maxlength="120" placeholder="Option 1" class="w-full px-3 py-2 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+            <input type="text" name="poll_opt_2" aria-label="Poll option 2" maxlength="120" placeholder="Option 2" class="w-full px-3 py-2 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+            <input type="text" name="poll_opt_3" aria-label="Poll option 3" maxlength="120" placeholder="Option 3 (optional)" class="w-full px-3 py-2 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+            <input type="text" name="poll_opt_4" aria-label="Poll option 4" maxlength="120" placeholder="Option 4 (optional)" class="w-full px-3 py-2 rounded-lg text-xs border-0" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style="border-color:var(--color-outline-variant)">
           <div class="flex items-center gap-2">
-            <select id="community-flair" name="flair" aria-label="Topic"
-                    class="px-3 py-1 rounded-full text-xs font-bold border-0 cursor-pointer"
-                    style="background-color:var(--color-surface-container-high); color:#F5A500">
+            <select id="community-flair" name="flair" aria-label="Topic" class="x-flair-select">
               {% for f in flairs %}
                 <option value="{{ f }}">{{ f }}</option>
               {% endfor %}
@@ -59,9 +55,7 @@
               <span>Poll</span>
             </button>
           </div>
-          <button type="submit" class="px-5 py-1.5 rounded-full bg-[#F5A500] text-[#392700] text-xs font-extrabold uppercase tracking-wider cursor-pointer border-0 hover:brightness-105 transition-all">
-            Post
-          </button>
+          <button type="submit" class="x-btn-pill">Post</button>
         </div>
       </div>
     </form>
@@ -128,7 +122,7 @@
               {{ post.title }}
             </h2>
           </a>
-          <div class="text-sm line-clamp-3" style="color:var(--color-on-surface-variant)">{{ post.body | community_format }}</div>
+          <div class="x-line-clamp-3 text-sm" style="color:var(--color-on-surface-variant)">{{ post.body | community_format }}</div>
 
           {% set post_embeds = embedded_posts.get(post.id, []) %}
           {% if post_embeds %}
@@ -209,15 +203,14 @@
   </section>
 
   <!-- ══ RIGHT SIDEBAR (X.com style) ══ -->
-  <aside class="hidden lg:flex flex-col gap-5 sticky top-20 h-fit">
+  <aside class="x-sidebar">
     <!-- Search & Sort -->
-    <form method="GET" action="{{ url_for('community_feed') }}" class="space-y-3">
+    <form method="GET" action="{{ url_for('community_feed') }}" class="flex flex-col gap-3">
       {% if flair %}<input type="hidden" name="flair" value="{{ flair }}">{% endif %}
       <div class="x-search-pill">
         <span class="material-symbols-outlined text-lg" style="color:var(--color-on-surface-variant)">search</span>
         <input type="text" name="q" value="{{ q }}" aria-label="Search discussions" placeholder="Search community"
-               class="w-full bg-transparent border-0 p-0 text-sm focus:ring-0 focus:outline-none"
-               style="color:var(--color-on-surface)">
+               class="x-input-clean text-sm">
       </div>
       <div class="flex items-center justify-between gap-2">
         <select name="sort" aria-label="Sort discussions" onchange="this.form.submit()"
@@ -227,24 +220,22 @@
           <option value="top" {% if sort == 'top' %}selected{% endif %}>Sort: Top Upvoted</option>
           <option value="discussed" {% if sort == 'discussed' %}selected{% endif %}>Sort: Most Discussed</option>
         </select>
-        <button type="submit" class="px-4 py-2 rounded-full bg-[#F5A500] text-[#392700] text-xs font-extrabold uppercase tracking-wider border-0 cursor-pointer">
-          Go
-        </button>
+        <button type="submit" class="x-btn-pill">Go</button>
       </div>
     </form>
 
     <!-- What's Happening / Trending Discussions -->
     {% if trending_posts %}
-    <div class="x-sidebar-card space-y-3">
+    <div class="x-sidebar-card flex flex-col gap-3">
       <h3 class="font-headline font-extrabold text-base" style="color:var(--color-on-surface)">What's Happening</h3>
-      <div class="space-y-3">
+      <div class="flex flex-col gap-3">
         {% for tp in trending_posts %}
         <a href="{{ url_for('community_thread', post_id=tp.id) }}" class="block group">
-          <div class="flex items-center justify-between text-[0.7rem] font-bold" style="color:var(--color-on-surface-variant)">
-            <span class="text-[#F5A500]">{{ tp.flair }}</span>
+          <div class="flex items-center justify-between text-[0.7rem] font-bold mb-1" style="color:var(--color-on-surface-variant)">
+            <span class="community-flair">{{ tp.flair }}</span>
             <span>{{ tp.like_count }} upvotes</span>
           </div>
-          <p class="text-sm font-bold leading-snug line-clamp-2 group-hover:text-[#F5A500] transition-colors" style="color:var(--color-on-surface)">
+          <p class="text-sm font-bold group-hover:text-[#F5A500] transition-colors" style="color:var(--color-on-surface); line-height:1.35;">
             {{ tp.title }}
           </p>
         </a>
@@ -255,20 +246,19 @@
 
     <!-- Who to Follow -->
     {% if suggested_users %}
-    <div class="x-sidebar-card space-y-3">
+    <div class="x-sidebar-card flex flex-col gap-3">
       <h3 class="font-headline font-extrabold text-base" style="color:var(--color-on-surface)">Who to Follow</h3>
-      <div class="space-y-3">
+      <div class="flex flex-col gap-3">
         {% for su in suggested_users %}
-        <div class="flex items-center justify-between gap-2.5">
-          <a href="{{ url_for('public_profile', username=su.username) }}" class="flex items-center gap-2.5 min-w-0 group">
+        <div class="flex items-center justify-between gap-3">
+          <a href="{{ url_for('public_profile', username=su.username) }}" class="flex items-center gap-3 min-w-0 group">
             <img src="{{ su.email | gravatar }}" alt="@{{ su.username }}" class="community-avatar">
             <span class="font-mono text-xs font-bold truncate group-hover:text-[#F5A500]" style="color:var(--color-on-surface)">@{{ su.username }}</span>
           </a>
           {% if logged_in %}
-          <form method="POST" action="{{ url_for('toggle_follow', username=su.username) }}" class="x-follow-form shrink-0">
+          <form method="POST" action="{{ url_for('toggle_follow', username=su.username) }}" class="x-follow-form" style="flex-shrink:0;">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit"
-                    class="px-3 py-1 rounded-full text-[0.7rem] font-extrabold uppercase tracking-wider cursor-pointer transition-all {% if su.id in following_ids %}border border-[#F5A500] text-[#F5A500] bg-transparent{% else %}bg-[#F5A500] text-[#392700] border-0{% endif %}">
+            <button type="submit" class="x-btn-follow {% if su.id in following_ids %}is-following{% endif %}">
               {{ 'Following' if su.id in following_ids else 'Follow' }}
             </button>
           </form>
@@ -320,9 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = form.querySelector('button');
         if (btn) {
           btn.textContent = data.following ? 'Following' : 'Follow';
-          btn.className = data.following
-            ? 'px-3 py-1 rounded-full text-[0.7rem] font-extrabold uppercase tracking-wider cursor-pointer transition-all border border-[#F5A500] text-[#F5A500] bg-transparent'
-            : 'px-3 py-1 rounded-full text-[0.7rem] font-extrabold uppercase tracking-wider cursor-pointer transition-all bg-[#F5A500] text-[#392700] border-0';
+          btn.classList.toggle('is-following', data.following);
         }
       } catch (err) {
         form.submit();
