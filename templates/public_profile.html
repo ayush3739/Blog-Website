@@ -49,18 +49,27 @@
         <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Published Posts</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ post_count }}</span>
       </div>
+      <div class="flex justify-between items-center">
+        <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Community Posts</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ community_pagination.total }}</span>
+      </div>
     </div>
   </aside>
 
-  <!-- Right Content Area: Public Published Posts -->
+  <!-- Right Content Area: Public Published Posts & Community Posts -->
   <section class="flex flex-col gap-8 pb-24 min-w-0">
-    <div class="profile-tabs flex items-center justify-between gap-4 pb-4">
-      <span class="profile-tab-active pb-2 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline">
+    <div class="profile-tabs flex items-center gap-10 overflow-x-auto no-scrollbar pb-0">
+      <button type="button" id="pub-tab-btn-posts" onclick="showPublicTab('posts')"
+              class="{% if active_tab == 'posts' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline bg-transparent border-0 cursor-pointer">
         Published Posts ({{ post_count }})
-      </span>
+      </button>
+      <button type="button" id="pub-tab-btn-community" onclick="showPublicTab('community')"
+              class="{% if active_tab == 'community' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline bg-transparent border-0 cursor-pointer">
+        Community Posts ({{ community_pagination.total }})
+      </button>
     </div>
 
-    <div class="flex flex-col gap-4">
+    <div id="pub-tab-posts" class="flex flex-col gap-4" {% if active_tab != 'posts' %}style="display:none;"{% endif %}>
       {% for post in posts %}
       <a href="{{ url_for('show_post', slug=post.slug) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
         <div class="flex-1 min-w-0 flex flex-col justify-center">
@@ -87,6 +96,69 @@
       </div>
       {% endif %}
     </div>
+
+    <div id="pub-tab-community" class="flex flex-col gap-4" {% if active_tab != 'community' %}style="display:none;"{% endif %}>
+      {% for cpost in community_pagination.items %}
+      {% set reply_count = community_reply_counts.get(cpost.id, 0) %}
+      <a href="{{ url_for('community_thread', post_id=cpost.id) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
+        <div class="flex-1 min-w-0 flex flex-col justify-center">
+          <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
+            <span class="community-flair">{{ cpost.flair }}</span>
+            {% if cpost.is_pinned %}
+              <span class="community-badge-pinned">Pinned</span>
+            {% endif %}
+            {% if cpost.solved_comment_id %}
+              <span class="community-badge-solved">
+                <span class="material-symbols-outlined text-xs">check_circle</span>
+                Solved
+              </span>
+            {% endif %}
+            {% if cpost.is_locked %}
+              <span class="community-badge-locked">Locked</span>
+            {% endif %}
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ cpost.created_at.strftime('%b %d, %Y') }}</span>
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ cpost.like_count }} upvotes</span>
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ reply_count }} {{ 'reply' if reply_count == 1 else 'replies' }}</span>
+          </div>
+          <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">
+            {{ cpost.title }}
+          </h3>
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ cpost.body }}</p>
+        </div>
+        <span class="material-symbols-outlined text-[#F5A500] opacity-70 group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
+      </a>
+      {% else %}
+      <div class="text-center py-12">
+        <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">forum</span>
+        <p class="text-[#5c5b5b] dark:text-[#aaabad]">No community discussions yet.</p>
+      </div>
+      {% endfor %}
+
+      {% if community_pagination.pages > 1 %}
+      <div class="mt-6 flex justify-center items-center gap-6 text-xs font-bold">
+        {% if community_pagination.has_prev %}
+          <a href="{{ url_for('public_profile', username=profile_user.username, tab='community', cpage=community_pagination.prev_num) }}" class="hover:text-[#F5A500]">Previous</a>
+        {% endif %}
+        <span>Page {{ community_pagination.page }} of {{ community_pagination.pages }}</span>
+        {% if community_pagination.has_next %}
+          <a href="{{ url_for('public_profile', username=profile_user.username, tab='community', cpage=community_pagination.next_num) }}" class="hover:text-[#F5A500]">Next</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
   </section>
 </main>
+<script>
+function showPublicTab(tab) {
+  ['posts', 'community'].forEach((t) => {
+    const panel = document.getElementById('pub-tab-' + t);
+    const btn = document.getElementById('pub-tab-btn-' + t);
+    if (panel) panel.style.display = tab === t ? '' : 'none';
+    if (btn) {
+      btn.classList.toggle('profile-tab-active', tab === t);
+      btn.classList.toggle('profile-tab', tab !== t);
+    }
+  });
+}
+</script>
 {% endblock %}

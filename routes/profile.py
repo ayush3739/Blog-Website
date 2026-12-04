@@ -1,11 +1,11 @@
-from flask import abort, render_template, redirect, url_for, flash
+from flask import abort, render_template, redirect, url_for, flash, request
 from flask_login import current_user, login_required
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy import func
 
 from extensions import db
 from forms import ProfileForm
-from models import BlogPost, BookMark, Category, Comments, User
+from models import BlogPost, BookMark, Category, Comments, CommunityComment, CommunityPost, User
 from utils import RESERVED_USERNAMES
 
 
@@ -132,16 +132,44 @@ def get_user_analytics(user_id: int) -> dict:
     }
 
 
+def _get_user_community_posts(user_id: int, page: int, per_page: int = 6):
+    """Return paginated community posts authored by a user and their reply counts."""
+    query = (
+        db.select(CommunityPost)
+        .where(CommunityPost.author_id == user_id)
+        .order_by(CommunityPost.is_pinned.desc(), CommunityPost.id.desc())
+    )
+    pagination = db.paginate(query, page=page, per_page=per_page)
+    reply_counts: dict[int, int] = {}
+    if pagination.items:
+        post_ids = [post.id for post in pagination.items]
+        rows = db.session.execute(
+            db.select(CommunityComment.post_id, func.count(CommunityComment.id))
+            .where(CommunityComment.post_id.in_(post_ids))
+            .group_by(CommunityComment.post_id)
+        ).all()
+        reply_counts = {pid: int(cnt) for pid, cnt in rows}
+    return pagination, reply_counts
+
+
 def register_profile_routes(app) -> None:
     @app.route('/profile')
     @login_required
     def profile():
         analytics = get_user_analytics(current_user.id)
+        active_tab = request.args.get("tab", "posts")
+        if active_tab not in {"posts", "bookmarks", "comments", "analytics", "community"}:
+            active_tab = "posts"
+        cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
+        community_pagination, community_reply_counts = _get_user_community_posts(current_user.id, cpage)
         return render_template(
             'profile.html',
             logged_in=current_user.is_authenticated,
             user=current_user,
             analytics=analytics,
+            community_pagination=community_pagination,
+            community_reply_counts=community_reply_counts,
+            active_tab=active_tab,
             csrf_token=generate_csrf(),
         )
 
@@ -202,10 +230,19 @@ def register_profile_routes(app) -> None:
             .order_by(BlogPost.id.desc())
         ).scalars().all()
 
+        active_tab = request.args.get("tab", "posts")
+        if active_tab not in {"posts", "community"}:
+            active_tab = "posts"
+        cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
+        community_pagination, community_reply_counts = _get_user_community_posts(profile_user.id, cpage)
+
         return render_template(
             'public_profile.html',
             profile_user=profile_user,
             posts=posts,
             post_count=len(posts),
+            community_pagination=community_pagination,
+            community_reply_counts=community_reply_counts,
+            active_tab=active_tab,
             logged_in=current_user.is_authenticated,
         )

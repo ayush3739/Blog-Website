@@ -75,6 +75,10 @@
         <span class="material-symbols-outlined text-lg">bookmark</span>
         <span class="font-headline font-semibold tracking-tight">Bookmarks</span>
       </button>
+      <button type="button" class="profile-sidenav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('community')">
+        <span class="material-symbols-outlined text-lg">forum</span>
+        <span class="font-headline font-semibold tracking-tight">Community</span>
+      </button>
       <button type="button" class="profile-sidenav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-300 hover:translate-x-1 bg-transparent border-0 outline-none cursor-pointer" onclick="showTab('analytics')">
         <span class="material-symbols-outlined text-lg">analytics</span>
         <span class="font-headline font-semibold tracking-tight">Analytics</span>
@@ -86,22 +90,25 @@
   <section class="flex flex-col gap-8 pb-24 min-w-0">
     <!-- Tabbed Navigation -->
     <div class="profile-tabs flex gap-10 overflow-x-auto no-scrollbar">
-      <button id="tab-posts" class="profile-tab-active pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline" onclick="showTab('posts')">
+      <button id="tab-posts" class="{% if active_tab == 'posts' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline" onclick="showTab('posts')">
         Published Posts
       </button>
-      <button id="tab-bookmarks" class="profile-tab pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('bookmarks')">
+      <button id="tab-bookmarks" class="{% if active_tab == 'bookmarks' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('bookmarks')">
         Bookmarked
       </button>
-      <button id="tab-comments" class="profile-tab pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('comments')">
+      <button id="tab-comments" class="{% if active_tab == 'comments' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('comments')">
         Comments
       </button>
-      <button id="tab-analytics" class="profile-tab pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('analytics')">
+      <button id="tab-community" class="{% if active_tab == 'community' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('community')">
+        Community ({{ community_pagination.total }})
+      </button>
+      <button id="tab-analytics" class="{% if active_tab == 'analytics' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('analytics')">
         Analytics
       </button>
     </div>
 
     <!-- Published Posts List -->
-    <div id="tab-content-posts" class="flex flex-col gap-4">
+    <div id="tab-content-posts" class="flex flex-col gap-4" {% if active_tab != 'posts' %}style="display:none;"{% endif %}>
       {% for post in user.posts %}
       <!-- List Item -->
       <div class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
@@ -202,6 +209,58 @@
     </div>
 
     <!-- Analytics Dashboard Tab (Compact Bento Grid + Charts) -->
+    <!-- Community Posts List -->
+    <div id="tab-content-community" class="flex flex-col gap-4" {% if active_tab != 'community' %}style="display:none;"{% endif %}>
+      {% for cpost in community_pagination.items %}
+      {% set reply_count = community_reply_counts.get(cpost.id, 0) %}
+      <a href="{{ url_for('community_thread', post_id=cpost.id) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
+        <div class="flex-1 min-w-0 flex flex-col justify-center">
+          <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
+            <span class="community-flair">{{ cpost.flair }}</span>
+            {% if cpost.is_pinned %}
+              <span class="community-badge-pinned">Pinned</span>
+            {% endif %}
+            {% if cpost.solved_comment_id %}
+              <span class="community-badge-solved">
+                <span class="material-symbols-outlined text-xs">check_circle</span>
+                Solved
+              </span>
+            {% endif %}
+            {% if cpost.is_locked %}
+              <span class="community-badge-locked">Locked</span>
+            {% endif %}
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ cpost.created_at.strftime('%b %d, %Y') }}</span>
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ cpost.like_count }} upvotes</span>
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ reply_count }} {{ 'reply' if reply_count == 1 else 'replies' }}</span>
+          </div>
+          <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">
+            {{ cpost.title }}
+          </h3>
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ cpost.body }}</p>
+        </div>
+        <span class="material-symbols-outlined text-[#F5A500] opacity-70 group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
+      </a>
+      {% else %}
+      <div class="text-center py-12">
+        <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">forum</span>
+        <p class="text-[#5c5b5b] dark:text-[#aaabad] mb-4">No community discussions posted yet.</p>
+        <a href="{{ url_for('community_feed') }}" class="community-btn-primary inline-block">Visit Community</a>
+      </div>
+      {% endfor %}
+
+      {% if community_pagination.pages > 1 %}
+      <div class="mt-6 flex justify-center items-center gap-6 text-xs font-bold">
+        {% if community_pagination.has_prev %}
+          <a href="{{ url_for('profile', tab='community', cpage=community_pagination.prev_num) }}" class="hover:text-[#F5A500]">Previous</a>
+        {% endif %}
+        <span>Page {{ community_pagination.page }} of {{ community_pagination.pages }}</span>
+        {% if community_pagination.has_next %}
+          <a href="{{ url_for('profile', tab='community', cpage=community_pagination.next_num) }}" class="hover:text-[#F5A500]">Next</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
     <div id="tab-content-analytics" class="flex flex-col gap-4" style="display:none;">
       <!-- Row 1: 4-Card Bento KPI Strip -->
       <div class="analytics-bento-kpi">
@@ -385,14 +444,16 @@
       }
 
       function showTab(tab) {
-        document.getElementById('tab-content-posts').style.display = tab === 'posts' ? '' : 'none';
-        document.getElementById('tab-content-bookmarks').style.display = tab === 'bookmarks' ? '' : 'none';
-        document.getElementById('tab-content-comments').style.display = tab === 'comments' ? '' : 'none';
-        document.getElementById('tab-content-analytics').style.display = tab === 'analytics' ? '' : 'none';
-        document.getElementById('tab-posts').classList.toggle('profile-tab-active', tab === 'posts');
-        document.getElementById('tab-bookmarks').classList.toggle('profile-tab-active', tab === 'bookmarks');
-        document.getElementById('tab-comments').classList.toggle('profile-tab-active', tab === 'comments');
-        document.getElementById('tab-analytics').classList.toggle('profile-tab-active', tab === 'analytics');
+        const tabs = ['posts', 'bookmarks', 'comments', 'community', 'analytics'];
+        tabs.forEach((t) => {
+          const panel = document.getElementById('tab-content-' + t);
+          const btn = document.getElementById('tab-' + t);
+          if (panel) panel.style.display = tab === t ? '' : 'none';
+          if (btn) {
+            btn.classList.toggle('profile-tab-active', tab === t);
+            btn.classList.toggle('profile-tab', tab !== t);
+          }
+        });
         if (tab === 'analytics') {
           requestAnimationFrame(renderAnalyticsCharts);
         }
@@ -430,6 +491,11 @@
             class="profile-mobile-nav-item flex flex-col items-center border-0 bg-transparent cursor-pointer">
       <span class="material-symbols-outlined">comment</span>
       <span class="text-[0.6rem] uppercase tracking-tighter font-bold">Comments</span>
+    </button>
+    <button onclick="showTab('community')"
+            class="profile-mobile-nav-item flex flex-col items-center border-0 bg-transparent cursor-pointer">
+      <span class="material-symbols-outlined">forum</span>
+      <span class="text-[0.6rem] uppercase tracking-tighter font-bold">Community</span>
     </button>
     <button onclick="showTab('analytics')"
             class="profile-mobile-nav-item flex flex-col items-center border-0 bg-transparent cursor-pointer">
