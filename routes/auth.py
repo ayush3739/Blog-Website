@@ -11,7 +11,7 @@ from utils import generate_otp, verify_otp, send_otp
 
 def register_auth_routes(app) -> None:
     @app.route('/register', methods=["GET", "POST"])
-    @limiter.limit("5 per minute")
+    @limiter.limit("10 per minute")
     def register():
         form = RegisterForm()
         if form.validate_on_submit():
