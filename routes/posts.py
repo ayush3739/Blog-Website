@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 
 from extensions import db, limiter
 from forms import CreatePostForm, CommentForm, newsletterForm
-from models import BlogPost, Like, BookMark, Category, Tag, Comments, Series
+from models import BlogPost, Like, BookMark, Category, Tag, Comments, Series, UserFollow
 from utils import generate_unique_post_slug
 
 # Global storage for caching trending posts and category IDs
@@ -113,8 +113,20 @@ def register_post_routes(app) -> None:
         sort_by = request.args.get('sort', 'newest', type=str)
         category_id = request.args.get('category', type=int)
         tag_id = request.args.get('tag', type=int)
+        feed = request.args.get('feed', 'all', type=str).strip()
 
         query = db.select(BlogPost)
+
+        if feed == 'following' and current_user.is_authenticated:
+            following_ids = db.session.execute(
+                db.select(UserFollow.following_id).where(UserFollow.follower_id == current_user.id)
+            ).scalars().all()
+            if following_ids:
+                query = query.where(BlogPost.author_id.in_(following_ids))
+            else:
+                query = query.where(BlogPost.id == -1)
+        else:
+            feed = 'all'
 
         if q:
             search_term = f"%{q}%"
@@ -142,6 +154,7 @@ def register_post_routes(app) -> None:
             posts=posts,
             q=q,
             sort=sort_by,
+            feed=feed,
             logged_in=current_user.is_authenticated,
             Category=Category,
             Tag=Tag,

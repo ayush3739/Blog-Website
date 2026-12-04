@@ -59,6 +59,14 @@
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Comments</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ user.comments | length }}</span>
       </div>
+      <div class="flex flex-col items-start">
+        <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Followers</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ follower_count }}</span>
+      </div>
+      <div class="flex flex-col items-start">
+        <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Following</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ following_count }}</span>
+      </div>
     </div>
 
     <!-- Side Navigation (Desktop) -->

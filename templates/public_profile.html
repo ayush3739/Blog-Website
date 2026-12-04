@@ -41,6 +41,20 @@
           Member
         {% endif %}
       </div>
+
+      {% if logged_in and current_user.id != profile_user.id %}
+      <form method="POST" action="{{ url_for('toggle_follow', username=profile_user.username) }}" id="public-follow-form" class="w-full pt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" id="public-follow-btn"
+                class="w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer {% if is_following %}border border-[#F5A500] text-[#F5A500] bg-transparent{% else %}bg-[#F5A500] text-[#392700]{% endif %}">
+          {{ 'Following' if is_following else 'Follow' }}
+        </button>
+      </form>
+      {% elif not logged_in %}
+      <a href="{{ url_for('login') }}" class="w-full text-center py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest bg-[#F5A500] text-[#392700] block">
+        Follow
+      </a>
+      {% endif %}
     </div>
 
     <!-- Public Stats Bar -->
@@ -52,6 +66,14 @@
       <div class="flex justify-between items-center">
         <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Community Posts</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ community_pagination.total }}</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Followers</span>
+        <span id="public-follower-count" class="font-headline text-xl font-bold text-[#F5A500]">{{ follower_count }}</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Following</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ following_count }}</span>
       </div>
     </div>
   </aside>
@@ -157,6 +179,34 @@ function showPublicTab(tab) {
     if (btn) {
       btn.classList.toggle('profile-tab-active', tab === t);
       btn.classList.toggle('profile-tab', tab !== t);
+    }
+  });
+}
+
+const followForm = document.getElementById('public-follow-form');
+if (followForm) {
+  followForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    try {
+      const res = await fetch(followForm.action, {
+        method: 'POST',
+        body: new FormData(followForm),
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      if (res.status === 401) { window.location.href = "{{ url_for('login') }}"; return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      const btn = document.getElementById('public-follow-btn');
+      const countEl = document.getElementById('public-follower-count');
+      if (countEl) countEl.textContent = data.follower_count;
+      if (btn) {
+        btn.textContent = data.following ? 'Following' : 'Follow';
+        btn.className = data.following
+          ? 'w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer border border-[#F5A500] text-[#F5A500] bg-transparent'
+          : 'w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer bg-[#F5A500] text-[#392700]';
+      }
+    } catch (err) {
+      followForm.submit();
     }
   });
 }

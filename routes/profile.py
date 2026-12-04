@@ -1,11 +1,11 @@
-from flask import abort, render_template, redirect, url_for, flash, request
+from flask import abort, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import current_user, login_required
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy import func
 
-from extensions import db
+from extensions import db, limiter
 from forms import ProfileForm
-from models import BlogPost, BookMark, Category, Comments, CommunityComment, CommunityPost, User
+from models import BlogPost, BookMark, Category, Comments, CommunityComment, CommunityPost, User, UserFollow
 from utils import RESERVED_USERNAMES
 
 
@@ -152,6 +152,23 @@ def _get_user_community_posts(user_id: int, page: int, per_page: int = 6):
     return pagination, reply_counts
 
 
+def _get_follow_stats(user_id: int) -> tuple[int, int]:
+    """Return (follower_count, following_count) for a user."""
+    followers = int(
+        db.session.execute(
+            db.select(func.count(UserFollow.id)).where(UserFollow.following_id == user_id)
+        ).scalar_one()
+        or 0
+    )
+    following = int(
+        db.session.execute(
+            db.select(func.count(UserFollow.id)).where(UserFollow.follower_id == user_id)
+        ).scalar_one()
+        or 0
+    )
+    return followers, following
+
+
 def register_profile_routes(app) -> None:
     @app.route('/profile')
     @login_required
@@ -162,6 +179,7 @@ def register_profile_routes(app) -> None:
             active_tab = "posts"
         cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
         community_pagination, community_reply_counts = _get_user_community_posts(current_user.id, cpage)
+        follower_count, following_count = _get_follow_stats(current_user.id)
         return render_template(
             'profile.html',
             logged_in=current_user.is_authenticated,
@@ -170,6 +188,8 @@ def register_profile_routes(app) -> None:
             community_pagination=community_pagination,
             community_reply_counts=community_reply_counts,
             active_tab=active_tab,
+            follower_count=follower_count,
+            following_count=following_count,
             csrf_token=generate_csrf(),
         )
 
@@ -235,6 +255,18 @@ def register_profile_routes(app) -> None:
             active_tab = "posts"
         cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
         community_pagination, community_reply_counts = _get_user_community_posts(profile_user.id, cpage)
+        follower_count, following_count = _get_follow_stats(profile_user.id)
+        is_following = False
+        if current_user.is_authenticated and current_user.id != profile_user.id:
+            is_following = (
+                db.session.execute(
+                    db.select(UserFollow.id).where(
+                        UserFollow.follower_id == current_user.id,
+                        UserFollow.following_id == profile_user.id,
+                    )
+                ).scalar_one_or_none()
+                is not None
+            )
 
         return render_template(
             'public_profile.html',
@@ -244,5 +276,48 @@ def register_profile_routes(app) -> None:
             community_pagination=community_pagination,
             community_reply_counts=community_reply_counts,
             active_tab=active_tab,
+            follower_count=follower_count,
+            following_count=following_count,
+            is_following=is_following,
+            csrf_token=generate_csrf(),
             logged_in=current_user.is_authenticated,
         )
+
+    @app.route('/follow/<string:username>', methods=["POST"])
+    @limiter.limit("20 per minute")
+    def toggle_follow(username):
+        is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        if not current_user.is_authenticated:
+            if is_ajax:
+                return jsonify({"error": "auth_required", "message": "Login required to follow."}), 401
+            flash("Please login to follow authors.", "error")
+            return redirect(url_for("login"))
+
+        target = db.session.execute(
+            db.select(User).where(func.lower(User.username) == username.strip().lower())
+        ).scalar_one_or_none()
+        if not target:
+            abort(404)
+        if target.id == current_user.id:
+            if is_ajax:
+                return jsonify({"error": "cannot_follow_self"}), 400
+            return redirect(url_for("public_profile", username=target.username))
+
+        existing = db.session.execute(
+            db.select(UserFollow).where(
+                UserFollow.follower_id == current_user.id,
+                UserFollow.following_id == target.id,
+            )
+        ).scalar_one_or_none()
+        if existing:
+            db.session.delete(existing)
+            following = False
+        else:
+            db.session.add(UserFollow(follower_id=current_user.id, following_id=target.id))
+            following = True
+        db.session.commit()
+
+        follower_count, _ = _get_follow_stats(target.id)
+        if is_ajax:
+            return jsonify({"following": following, "follower_count": follower_count})
+        return redirect(request.referrer or url_for("public_profile", username=target.username))
