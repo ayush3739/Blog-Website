@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 
 from extensions import admin_only, db, limiter
 from forms import COMMUNITY_FLAIRS, CommunityCommentForm, CommunityPostForm
-from models import BlogPost, CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost
+from models import BlogPost, CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost, User, UserFollow
 from utils import extract_post_slugs
 
 
@@ -129,11 +129,37 @@ def register_community_routes(app) -> None:
         posts_with_counts = [(post, reply_counts.get(post.id, 0)) for post in pagination.items]
         embedded_posts = _load_embedded_posts(pagination.items)
 
+        trending_posts = db.session.execute(
+            db.select(CommunityPost)
+            .options(selectinload(CommunityPost.author))
+            .order_by(CommunityPost.like_count.desc(), CommunityPost.id.desc())
+            .limit(4)
+        ).scalars().all()
+
+        suggested_query = db.select(User).order_by(User.id.asc()).limit(4)
+        if current_user.is_authenticated:
+            suggested_query = db.select(User).where(User.id != current_user.id).order_by(User.id.asc()).limit(4)
+        suggested_users = db.session.execute(suggested_query).scalars().all()
+
+        following_ids: set[int] = set()
+        if current_user.is_authenticated and suggested_users:
+            following_ids = set(
+                db.session.execute(
+                    db.select(UserFollow.following_id).where(
+                        UserFollow.follower_id == current_user.id,
+                        UserFollow.following_id.in_([u.id for u in suggested_users]),
+                    )
+                ).scalars().all()
+            )
+
         return render_template(
             "community/index.html",
             posts_pagination=pagination,
             posts=posts_with_counts,
             embedded_posts=embedded_posts,
+            trending_posts=trending_posts,
+            suggested_users=suggested_users,
+            following_ids=following_ids,
             flair=flair,
             flairs=[f[0] for f in COMMUNITY_FLAIRS],
             q=q,
