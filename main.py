@@ -7,7 +7,7 @@ from config import configure_app, get_instance_path
 from extensions import db, init_extensions
 from models import Category, Tag
 from routes import register_routes
-from utils import seed_categories_and_tags
+from utils import seed_categories_and_tags, format_community_text
 
 
 def create_app() -> Flask:
@@ -35,6 +35,7 @@ def create_app() -> Flask:
         except SQLAlchemyError as e:
             app.logger.exception("Database initialization failed during startup: %s", e)
 
+    app.jinja_env.filters["community_format"] = format_community_text
     register_routes(app)
     return app
 

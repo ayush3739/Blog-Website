@@ -1984,6 +1984,70 @@ html.dark {
   border: 1px solid var(--color-outline-variant);
 }
 
+.community-code-block {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 0.6rem;
+  background-color: #111415;
+  color: #e2e8f0;
+  border: 1px solid var(--color-outline-variant);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.community-inline-code {
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.3rem;
+  background-color: rgba(245, 165, 0, 0.14);
+  color: #F5A500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+.community-mention {
+  color: #F5A500;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.community-mention:hover {
+  text-decoration: underline;
+}
+
+.community-post-link {
+  color: #F5A500;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.community-embed-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface);
+  transition: border-color 0.15s ease;
+  text-decoration: none;
+}
+
+.community-embed-card:hover {
+  border-color: #F5A500;
+}
+
+.community-embed-thumb {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .community-reply-link {
   display: inline-flex;
   align-items: center;

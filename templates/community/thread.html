@@ -21,7 +21,7 @@
       <span class="text-xs font-semibold" style="color:var(--color-on-surface-variant)">{{ reply.created_at.strftime('%b %d, %Y') }}</span>
     </div>
 
-    <p class="community-body-text text-sm">{{ reply.text }}</p>
+    <p class="community-body-text text-sm">{{ reply.text | community_format }}</p>
 
     <div class="mt-3 flex flex-wrap items-center gap-4">
       {% if logged_in and (not post.is_locked or current_user.is_admin) %}
@@ -116,7 +116,29 @@
         {{ post.title }}
       </h1>
 
-      <div class="community-body-box community-body-text text-base">{{ post.body }}</div>
+      <div class="community-body-box community-body-text text-base">{{ post.body | community_format }}</div>
+
+      {% if embedded_posts %}
+      <div class="mt-4 space-y-2.5">
+        {% for bp in embedded_posts %}
+        <a href="{{ url_for('show_post', slug=bp.slug) }}" class="community-embed-card">
+          {% if bp.img_url %}
+            <img src="{{ bp.img_url }}" alt="{{ bp.title }}" class="community-embed-thumb" loading="lazy">
+          {% endif %}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-wider mb-0.5" style="color:var(--color-on-surface-variant)">
+              {% if bp.category %}<span class="text-[#F5A500]">{{ bp.category.name }}</span>{% endif %}
+              <span>@{{ bp.author.username }}</span>
+              <span>{{ bp.read_time }} min read</span>
+            </div>
+            <p class="font-headline font-bold text-sm truncate" style="color:var(--color-on-surface)">{{ bp.title }}</p>
+            <p class="text-xs truncate" style="color:var(--color-on-surface-variant)">{{ bp.subtitle }}</p>
+          </div>
+          <span class="material-symbols-outlined text-[#F5A500] text-lg shrink-0">open_in_new</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
 
       <!-- ══ INTERACTIVE POLL / MCQ ══ -->
       {% if post.poll_options %}

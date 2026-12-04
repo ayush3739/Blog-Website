@@ -7,7 +7,31 @@ from sqlalchemy.orm import selectinload
 
 from extensions import admin_only, db, limiter
 from forms import COMMUNITY_FLAIRS, CommunityCommentForm, CommunityPostForm
-from models import CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost
+from models import BlogPost, CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost
+from utils import extract_post_slugs
+
+
+def _load_embedded_posts(community_posts) -> dict[int, list[BlogPost]]:
+    """Batch-load BlogPost objects referenced via /post/<slug> in community post bodies."""
+    post_slug_map: dict[int, list[str]] = {}
+    all_slugs: set[str] = set()
+    for cpost in community_posts:
+        slugs = extract_post_slugs(cpost.body, limit=2)
+        if slugs:
+            post_slug_map[cpost.id] = slugs
+            all_slugs.update(slugs)
+    if not all_slugs:
+        return {}
+    blog_posts = db.session.execute(
+        db.select(BlogPost)
+        .options(selectinload(BlogPost.author), selectinload(BlogPost.category))
+        .where(BlogPost.slug.in_(all_slugs))
+    ).scalars().all()
+    by_slug = {bp.slug: bp for bp in blog_posts}
+    return {
+        pid: [by_slug[s] for s in slugs if s in by_slug]
+        for pid, slugs in post_slug_map.items()
+    }
 
 
 def register_community_routes(app) -> None:
@@ -103,11 +127,13 @@ def register_community_routes(app) -> None:
                 user_votes = {pid: oid for pid, oid in vote_rows}
 
         posts_with_counts = [(post, reply_counts.get(post.id, 0)) for post in pagination.items]
+        embedded_posts = _load_embedded_posts(pagination.items)
 
         return render_template(
             "community/index.html",
             posts_pagination=pagination,
             posts=posts_with_counts,
+            embedded_posts=embedded_posts,
             flair=flair,
             flairs=[f[0] for f in COMMUNITY_FLAIRS],
             q=q,
@@ -236,9 +262,12 @@ def register_community_routes(app) -> None:
                 )
             ).scalar_one_or_none()
 
+        embedded_posts = _load_embedded_posts([post]).get(post.id, [])
+
         return render_template(
             "community/thread.html",
             post=post,
+            embedded_posts=embedded_posts,
             comments=comments,
             total_replies=int(total_replies or 0),
             user_liked=user_liked,

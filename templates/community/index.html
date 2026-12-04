@@ -151,8 +151,30 @@
           <h2 class="font-headline text-xl font-bold tracking-tight group-hover:text-[#F5A500] transition-colors mb-2" style="color:var(--color-on-surface)">
             {{ post.title }}
           </h2>
-          <p class="text-sm line-clamp-2" style="color:var(--color-on-surface-variant)">{{ post.body }}</p>
         </a>
+        <div class="text-sm line-clamp-2" style="color:var(--color-on-surface-variant)">{{ post.body | community_format }}</div>
+
+        {% set post_embeds = embedded_posts.get(post.id, []) %}
+        {% if post_embeds %}
+        <div class="mt-3 space-y-2">
+          {% for bp in post_embeds[:1] %}
+          <a href="{{ url_for('show_post', slug=bp.slug) }}" class="community-embed-card">
+            {% if bp.img_url %}
+              <img src="{{ bp.img_url }}" alt="{{ bp.title }}" class="community-embed-thumb" loading="lazy">
+            {% endif %}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-wider mb-0.5" style="color:var(--color-on-surface-variant)">
+                {% if bp.category %}<span class="text-[#F5A500]">{{ bp.category.name }}</span>{% endif %}
+                <span>@{{ bp.author.username }}</span>
+                <span>{{ bp.read_time }} min read</span>
+              </div>
+              <p class="font-headline font-bold text-sm truncate" style="color:var(--color-on-surface)">{{ bp.title }}</p>
+            </div>
+            <span class="material-symbols-outlined text-[#F5A500] text-base shrink-0">arrow_forward</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
 
         {% if post.poll_options %}
         <div class="mt-3 flex flex-wrap gap-2">

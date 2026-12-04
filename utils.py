@@ -263,3 +263,75 @@ def ensure_post_slug_column(app, db, BlogPost) -> None:
         db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_blog_posts_slug ON blog_posts (slug)"))
         db.session.commit()
 
+
+_FENCED_CODE_RE = re.compile(r"```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```")
+_INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
+_MENTION_RE = re.compile(r"(^|[\s(])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,48})")
+_POST_PATH_RE = re.compile(r"(?<!\w)/post/([a-zA-Z0-9-]+)")
+
+
+def extract_post_slugs(text_value: str | None, limit: int = 2) -> list[str]:
+    """Return up to `limit` unique blog post slugs referenced via /post/<slug>."""
+    if not text_value:
+        return []
+    seen: list[str] = []
+    for slug in _POST_PATH_RE.findall(text_value):
+        if slug not in seen:
+            seen.append(slug)
+            if len(seen) >= limit:
+                break
+    return seen
+
+
+def format_community_text(text_value: str | None):
+    """Safely render fenced code blocks, inline code, @mentions, and /post/<slug> links."""
+    from markupsafe import Markup, escape
+
+    if not text_value:
+        return Markup("")
+
+    parts: list[str] = []
+    last_end = 0
+    for match in _FENCED_CODE_RE.finditer(text_value):
+        plain = text_value[last_end:match.start()]
+        if plain:
+            parts.append(_format_inline_segment(plain))
+        lang = escape(match.group(1) or "")
+        code = escape(match.group(2).rstrip("\n"))
+        lang_attr = f' data-lang="{lang}"' if lang else ""
+        parts.append(f'<pre class="community-code-block"{lang_attr}><code>{code}</code></pre>')
+        last_end = match.end()
+
+    tail = text_value[last_end:]
+    if tail:
+        parts.append(_format_inline_segment(tail))
+
+    return Markup("".join(parts))
+
+
+def _format_inline_segment(segment: str) -> str:
+    """Escape plain text and linkify inline code, @mentions, and /post/<slug> paths."""
+    from markupsafe import escape
+
+    escaped = str(escape(segment))
+    code_tokens: list[str] = []
+
+    def _stash_code(m):
+        idx = len(code_tokens)
+        code_tokens.append(f'<code class="community-inline-code">{m.group(1)}</code>')
+        return f"\x00CODE{idx}\x00"
+
+    escaped = _INLINE_CODE_RE.sub(_stash_code, escaped)
+    escaped = _MENTION_RE.sub(
+        r'\1<a href="/\2" class="community-mention">@\2</a>',
+        escaped,
+    )
+    escaped = _POST_PATH_RE.sub(
+        r'<a href="/post/\1" class="community-post-link">/post/\1</a>',
+        escaped,
+    )
+    for idx, html in enumerate(code_tokens):
+        escaped = escaped.replace(f"\x00CODE{idx}\x00", html)
+    return escaped
+
+
