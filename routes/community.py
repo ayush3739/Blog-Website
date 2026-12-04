@@ -29,7 +29,7 @@ def register_community_routes(app) -> None:
         reply_col = func.coalesce(reply_subq.c.reply_count, 0)
 
         query = (
-            db.select(CommunityPost, reply_col.label("reply_count"))
+            db.select(CommunityPost)
             .options(selectinload(CommunityPost.author))
             .outerjoin(reply_subq, reply_subq.c.post_id == CommunityPost.id)
         )
@@ -70,22 +70,33 @@ def register_community_routes(app) -> None:
 
         pagination = db.paginate(query, page=page, per_page=12)
 
+        reply_counts: dict[int, int] = {}
         liked_post_ids: set[int] = set()
-        if current_user.is_authenticated and pagination.items:
-            post_ids = [row[0].id for row in pagination.items]
-            liked_post_ids = set(
-                db.session.execute(
-                    db.select(CommunityLike.post_id).where(
-                        CommunityLike.user_id == current_user.id,
-                        CommunityLike.post_id.in_(post_ids),
-                    )
-                ).scalars().all()
-            )
+        if pagination.items:
+            post_ids = [post.id for post in pagination.items]
+            count_rows = db.session.execute(
+                db.select(CommunityComment.post_id, func.count(CommunityComment.id))
+                .where(CommunityComment.post_id.in_(post_ids))
+                .group_by(CommunityComment.post_id)
+            ).all()
+            reply_counts = {pid: int(cnt) for pid, cnt in count_rows}
+
+            if current_user.is_authenticated:
+                liked_post_ids = set(
+                    db.session.execute(
+                        db.select(CommunityLike.post_id).where(
+                            CommunityLike.user_id == current_user.id,
+                            CommunityLike.post_id.in_(post_ids),
+                        )
+                    ).scalars().all()
+                )
+
+        posts_with_counts = [(post, reply_counts.get(post.id, 0)) for post in pagination.items]
 
         return render_template(
             "community/index.html",
             posts_pagination=pagination,
-            posts=pagination.items,
+            posts=posts_with_counts,
             flair=flair,
             flairs=[f[0] for f in COMMUNITY_FLAIRS],
             q=q,
