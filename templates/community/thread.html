@@ -8,8 +8,8 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
       <div class="flex items-center gap-3 min-w-0">
         <img src="{{ reply.author.email | gravatar }}" alt="{{ reply.author.name }}" class="community-avatar">
-        <a href="{{ url_for('public_profile', username=reply.author.username) }}" class="text-sm font-bold hover:text-[#F5A500] transition-colors">
-          {{ reply.author.name }} <span class="font-mono text-xs" style="color:var(--color-on-surface-variant)">@{{ reply.author.username }}</span>
+        <a href="{{ url_for('public_profile', username=reply.author.username) }}" class="font-mono text-sm font-bold hover:text-[#F5A500] transition-colors">
+          @{{ reply.author.username }}
         </a>
         {% if post.solved_comment_id == reply.id %}
           <span class="community-badge-solved">
@@ -84,35 +84,37 @@
     </form>
 
     <div class="flex-1 min-w-0">
-      <div class="community-meta-row">
-        {% if post.is_pinned %}
-          <span class="community-badge-pinned">Pinned</span>
-        {% endif %}
-        <span class="community-flair">{{ post.flair }}</span>
-        {% if post.solved_comment_id %}
-          <span class="community-badge-solved">
-            <span class="material-symbols-outlined text-xs">check_circle</span>
-            Solved
-          </span>
-        {% endif %}
-        {% if post.is_locked %}
-          <span class="community-badge-locked">Locked</span>
-        {% endif %}
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <img src="{{ post.author.email | gravatar }}" alt="@{{ post.author.username }}" class="community-avatar-lg">
+          <div>
+            <a href="{{ url_for('public_profile', username=post.author.username) }}" class="font-mono text-sm font-bold hover:text-[#F5A500] transition-colors">
+              @{{ post.author.username }}
+            </a>
+            <p class="text-xs" style="color:var(--color-on-surface-variant)">{{ post.created_at.strftime('%B %d, %Y') }} — {{ total_replies }} {{ 'reply' if total_replies == 1 else 'replies' }}</p>
+          </div>
+        </div>
+
+        <div class="community-meta-row" style="margin-bottom:0;">
+          {% if post.is_pinned %}
+            <span class="community-badge-pinned">Pinned</span>
+          {% endif %}
+          <span class="community-flair">{{ post.flair }}</span>
+          {% if post.solved_comment_id %}
+            <span class="community-badge-solved">
+              <span class="material-symbols-outlined text-xs">check_circle</span>
+              Solved
+            </span>
+          {% endif %}
+          {% if post.is_locked %}
+            <span class="community-badge-locked">Locked</span>
+          {% endif %}
+        </div>
       </div>
 
       <h1 class="font-headline text-2xl md:text-4xl font-extrabold tracking-tight mb-4" style="color:var(--color-on-surface)">
         {{ post.title }}
       </h1>
-
-      <div class="flex items-center gap-3 mb-6">
-        <img src="{{ post.author.email | gravatar }}" alt="{{ post.author.name }}" class="community-avatar-lg">
-        <div>
-          <a href="{{ url_for('public_profile', username=post.author.username) }}" class="text-sm font-bold hover:text-[#F5A500] transition-colors">
-            {{ post.author.name }} <span class="font-mono text-xs" style="color:var(--color-on-surface-variant)">@{{ post.author.username }}</span>
-          </a>
-          <p class="text-xs" style="color:var(--color-on-surface-variant)">{{ post.created_at.strftime('%B %d, %Y') }} — {{ total_replies }} {{ 'reply' if total_replies == 1 else 'replies' }}</p>
-        </div>
-      </div>
 
       <div class="community-body-text text-base">{{ post.body }}</div>
 

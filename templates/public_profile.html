@@ -102,7 +102,7 @@
       {% set reply_count = community_reply_counts.get(cpost.id, 0) %}
       <a href="{{ url_for('community_thread', post_id=cpost.id) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
         <div class="flex-1 min-w-0 flex flex-col justify-center">
-          <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
+          <div class="community-meta-row mb-2">
             <span class="community-flair">{{ cpost.flair }}</span>
             {% if cpost.is_pinned %}
               <span class="community-badge-pinned">Pinned</span>

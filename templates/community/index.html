@@ -141,8 +141,8 @@
           {% if post.is_locked %}
             <span class="community-badge-locked">Locked</span>
           {% endif %}
-          <a href="{{ url_for('public_profile', username=post.author.username) }}" class="text-xs font-bold hover:text-[#F5A500] transition-colors">
-            {{ post.author.name }} <span class="font-mono" style="color:var(--color-on-surface-variant)">@{{ post.author.username }}</span>
+          <a href="{{ url_for('public_profile', username=post.author.username) }}" class="font-mono text-xs font-bold hover:text-[#F5A500] transition-colors">
+            @{{ post.author.username }}
           </a>
           <span class="text-xs" style="color:var(--color-on-surface-variant)">{{ post.created_at.strftime('%b %d, %Y') }}</span>
         </div>
