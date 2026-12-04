@@ -3,31 +3,27 @@
 {% block title %}BlogPy | Community{% endblock %}
 
 {% block content %}
-<main class="pt-28 pb-24 max-w-5xl mx-auto px-4 sm:px-8">
+<main class="community-wrap max-w-5xl mx-auto px-4 sm:px-8">
 
   <!-- ══ HEADER ══ -->
-  <section class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+  <section class="mb-10 flex flex-col md:flex-row justify-between gap-6" style="align-items:flex-end;">
     <div>
-      <span class="hero-badge inline-block px-3 py-1 rounded-sm text-[0.7rem] font-bold uppercase tracking-widest mb-4">
-        Open Discussions
-      </span>
       <h1 class="text-4xl md:text-6xl font-headline font-black tracking-tighter" style="color:var(--color-on-surface)">
         BlogPy <span class="text-[#F5A500]">Community</span>
       </h1>
-      <p class="mt-3 text-base md:text-lg max-w-xl" style="color:var(--color-on-surface-variant)">
-        Ask questions, run quick polls &amp; MCQs, share projects, and connect with fellow builders.
+      <p class="mt-3 text-base max-w-xl" style="color:var(--color-on-surface-variant)">
+        Ask questions, run quick polls and MCQs, share projects, and connect with fellow builders.
       </p>
     </div>
 
     {% if logged_in %}
       <button type="button" onclick="document.getElementById('new-discussion-box').classList.toggle('hidden')"
-              class="self-start md:self-end inline-flex items-center gap-2 bg-[#F5A500] text-[#402b00] px-6 py-3 rounded-sm font-headline font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all cursor-pointer shrink-0 h-fit whitespace-nowrap border-0">
+              class="community-btn-primary">
         <span class="material-symbols-outlined text-base">add_comment</span>
         New Discussion
       </button>
     {% else %}
-      <a href="{{ url_for('login') }}"
-         class="self-start md:self-end inline-flex items-center justify-center bg-[#F5A500] text-[#402b00] px-6 py-3 rounded-sm font-headline font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all shrink-0 h-fit whitespace-nowrap">
+      <a href="{{ url_for('login') }}" class="community-btn-primary">
         Login to Post
       </a>
     {% endif %}
@@ -37,59 +33,59 @@
   {% if logged_in %}
   <section id="new-discussion-box" class="hidden mb-10 p-6 rounded-xl border" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="font-headline font-extrabold text-lg uppercase tracking-tight" style="color:var(--color-on-surface)">Start a Discussion</h2>
-      <button type="button" onclick="document.getElementById('new-discussion-box').classList.add('hidden')" class="text-xs uppercase font-bold opacity-60 hover:opacity-100 bg-transparent border-0 cursor-pointer" style="color:var(--color-on-surface)">Close</button>
+      <h2 class="font-headline font-extrabold text-lg tracking-tight" style="color:var(--color-on-surface)">Start a Discussion</h2>
+      <button type="button" onclick="document.getElementById('new-discussion-box').classList.add('hidden')" class="community-action-link">Close</button>
     </div>
     <form method="POST" action="{{ url_for('community_new_post') }}" class="space-y-4">
       {{ form.csrf_token }}
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] font-bold uppercase tracking-widest mb-1" style="color:var(--color-on-surface-variant)">Title</label>
-          {{ form.title(class="w-full px-4 py-3 rounded border-none text-sm font-semibold focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)", placeholder="What's on your mind or what are you asking?") }}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2">
+          <label for="community-title" class="block text-xs font-bold mb-1.5" style="color:var(--color-on-surface-variant)">Title</label>
+          {{ form.title(id="community-title", class="w-full px-4 py-3 rounded border-none text-sm font-semibold focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)", placeholder="What's on your mind or what are you asking?") }}
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-widest mb-1" style="color:var(--color-on-surface-variant)">Topic Flair</label>
-          {{ form.flair(class="w-full px-4 py-3 rounded border-none text-sm font-semibold focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)") }}
+          <label for="community-flair" class="block text-xs font-bold mb-1.5" style="color:var(--color-on-surface-variant)">Topic</label>
+          {{ form.flair(id="community-flair", class="w-full px-4 py-3 rounded border-none text-sm font-semibold focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)") }}
         </div>
       </div>
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-widest mb-1" style="color:var(--color-on-surface-variant)">Details (10–2000 chars)</label>
-        {{ form.body(rows=4, maxlength="2000", class="w-full px-4 py-3 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)", placeholder="Share context, code snippets, or links...") }}
+        <label for="community-body" class="block text-xs font-bold mb-1.5" style="color:var(--color-on-surface-variant)">Details (10–2000 characters)</label>
+        {{ form.body(id="community-body", rows=4, maxlength="2000", class="w-full px-4 py-3 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)", placeholder="Share context, code snippets, or links...") }}
       </div>
 
       <!-- Optional Poll / MCQ Toggle -->
       <div>
         <button type="button" onclick="document.getElementById('poll-fields').classList.toggle('hidden')"
-                class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#F5A500] hover:underline bg-transparent border-0 cursor-pointer p-0">
+                class="community-action-link inline-flex items-center gap-2 text-[#F5A500]">
           <span class="material-symbols-outlined text-base">ballot</span>
           Add Poll / MCQ Options (Optional)
         </button>
-        <div id="poll-fields" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-lg" style="background-color:var(--color-surface)">
-          <input type="text" name="poll_options" maxlength="160" placeholder="Option 1" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-          <input type="text" name="poll_options" maxlength="160" placeholder="Option 2" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-          <input type="text" name="poll_options" maxlength="160" placeholder="Option 3 (optional)" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-          <input type="text" name="poll_options" maxlength="160" placeholder="Option 4 (optional)" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+        <div id="poll-fields" class="hidden mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 p-4 rounded-lg" style="background-color:var(--color-surface)">
+          <input type="text" name="poll_options" aria-label="Poll Option 1" maxlength="160" placeholder="Option 1" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+          <input type="text" name="poll_options" aria-label="Poll Option 2" maxlength="160" placeholder="Option 2" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+          <input type="text" name="poll_options" aria-label="Poll Option 3" maxlength="160" placeholder="Option 3 (optional)" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
+          <input type="text" name="poll_options" aria-label="Poll Option 4" maxlength="160" placeholder="Option 4 (optional)" class="px-3 py-2 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
         </div>
       </div>
 
       <div class="flex justify-end">
-        {{ form.submit(class="bg-[#F5A500] text-[#402b00] px-6 py-3 rounded-sm font-headline font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all cursor-pointer border-0") }}
+        {{ form.submit(class="community-btn-primary") }}
       </div>
     </form>
   </section>
   {% endif %}
 
   <!-- ══ FILTERS & SEARCH ══ -->
-  <section class="mb-8 space-y-5">
+  <section class="mb-8 flex flex-col gap-4">
     <div class="flex flex-wrap items-center gap-6">
       <a href="{{ url_for('community_feed', q=q, sort=sort) }}"
-         class="text-xs font-bold uppercase tracking-widest pb-1 transition-colors {% if not flair %}text-[#F5A500] border-b-2 border-[#F5A500]{% else %}hover:text-[#F5A500]{% endif %}"
+         class="text-sm font-bold pb-1 transition-colors {% if not flair %}text-[#F5A500] border-b-2 border-[#F5A500]{% else %}hover:text-[#F5A500]{% endif %}"
          {% if flair %}style="color:var(--color-on-surface-variant)"{% endif %}>
         All
       </a>
       {% for f in flairs %}
       <a href="{{ url_for('community_feed', flair=f, q=q, sort=sort) }}"
-         class="text-xs font-bold uppercase tracking-widest pb-1 transition-colors {% if flair == f %}text-[#F5A500] border-b-2 border-[#F5A500]{% else %}hover:text-[#F5A500]{% endif %}"
+         class="text-sm font-bold pb-1 transition-colors {% if flair == f %}text-[#F5A500] border-b-2 border-[#F5A500]{% else %}hover:text-[#F5A500]{% endif %}"
          {% if flair != f %}style="color:var(--color-on-surface-variant)"{% endif %}>
         {{ f }}
       </a>
@@ -99,18 +95,16 @@
     <div class="p-3 rounded-lg" style="background-color:var(--color-surface-container-high)">
       <form method="GET" action="{{ url_for('community_feed') }}" class="flex flex-col sm:flex-row gap-2">
         {% if flair %}<input type="hidden" name="flair" value="{{ flair }}">{% endif %}
-        <input type="text" name="q" value="{{ q }}" placeholder="Search discussions..."
+        <input type="text" name="q" aria-label="Search discussions" value="{{ q }}" placeholder="Search discussions..."
                class="flex-1 px-4 py-2 text-sm font-semibold border-none rounded focus:ring-2 focus:ring-[#F5A500]"
                style="background-color:var(--color-surface); color:var(--color-on-surface)">
-        <select name="sort" class="px-4 py-2 text-sm font-semibold border-none rounded cursor-pointer focus:ring-2 focus:ring-[#F5A500]"
+        <select name="sort" aria-label="Sort discussions" class="px-4 py-2 text-sm font-semibold border-none rounded cursor-pointer focus:ring-2 focus:ring-[#F5A500]"
                 style="background-color:var(--color-surface); color:var(--color-on-surface)">
           <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
           <option value="likes" {% if sort == 'likes' %}selected{% endif %}>Most Upvoted</option>
           <option value="discussed" {% if sort == 'discussed' %}selected{% endif %}>Most Discussed</option>
         </select>
-        <button type="submit" class="bg-[#F5A500] text-[#402b00] px-5 py-2 rounded font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all cursor-pointer shrink-0 border-0">
-          Filter
-        </button>
+        <button type="submit" class="community-btn-primary">Filter</button>
       </form>
     </div>
   </section>
@@ -118,64 +112,62 @@
   <!-- ══ THREADS LIST ══ -->
   <section class="flex flex-col gap-4">
     {% for post, reply_count in posts %}
-    <article class="p-6 rounded-xl border transition-all flex items-start gap-5" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
-      <!-- Clean Upvote Action (No harsh box) -->
-      <form method="POST" action="{{ url_for('community_like_toggle', post_id=post.id) }}" class="community-like-form shrink-0 pt-1">
+    <article class="community-card">
+      <form method="POST" action="{{ url_for('community_like_toggle', post_id=post.id) }}" class="community-like-form" style="flex-shrink:0;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button type="submit"
-                class="community-like-btn flex flex-col items-center gap-0.5 bg-transparent border-0 cursor-pointer p-1 transition-colors {% if post.id in liked_post_ids %}text-[#F5A500]{% else %}hover:text-[#F5A500]{% endif %}"
-                {% if post.id not in liked_post_ids %}style="color:var(--color-on-surface-variant)"{% endif %}
-                title="Upvote">
+                aria-label="Upvote discussion"
+                class="community-upvote-btn {% if post.id in liked_post_ids %}is-liked{% endif %}">
           <span class="material-symbols-outlined text-xl">thumb_up</span>
           <span class="community-like-count text-xs font-extrabold">{{ post.like_count }}</span>
         </button>
       </form>
 
-      <!-- Main Thread Summary -->
       <div class="flex-1 min-w-0">
-        <div class="flex items-center flex-wrap gap-2.5 mb-2">
+        <div class="community-meta-row">
           {% if post.is_pinned %}
-            <span class="px-2 py-0.5 rounded-sm text-[10px] font-black uppercase tracking-widest bg-[#F5A500] text-[#402b00]">Pinned</span>
+            <span class="community-badge-pinned">Pinned</span>
           {% endif %}
-          <span class="text-[10px] font-black uppercase tracking-widest text-[#F5A500]">{{ post.flair }}</span>
+          <span class="community-flair">{{ post.flair }}</span>
           {% if post.poll_options %}
-            <span class="text-[10px] font-bold uppercase tracking-widest text-[#F5A500]">• Poll / MCQ</span>
+            <span class="community-flair">Poll / MCQ</span>
           {% endif %}
           {% if post.solved_comment_id %}
-            <span class="text-[10px] font-bold uppercase tracking-widest text-green-500">• Solved</span>
+            <span class="community-badge-solved">
+              <span class="material-symbols-outlined text-xs">check_circle</span>
+              Solved
+            </span>
           {% endif %}
           {% if post.is_locked %}
-            <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">• Locked</span>
+            <span class="community-badge-locked">Locked</span>
           {% endif %}
-          <span class="text-xs opacity-40">•</span>
           <a href="{{ url_for('public_profile', username=post.author.username) }}" class="text-xs font-bold hover:text-[#F5A500] transition-colors">
-            {{ post.author.name }} <span class="opacity-60 font-mono">@{{ post.author.username }}</span>
+            {{ post.author.name }} <span class="font-mono" style="color:var(--color-on-surface-variant)">@{{ post.author.username }}</span>
           </a>
-          <span class="text-xs opacity-60">• {{ post.created_at.strftime('%b %d, %Y') }}</span>
+          <span class="text-xs" style="color:var(--color-on-surface-variant)">{{ post.created_at.strftime('%b %d, %Y') }}</span>
         </div>
 
         <a href="{{ url_for('community_thread', post_id=post.id) }}" class="block group">
-          <h2 class="font-headline text-xl font-bold tracking-tight group-hover:text-[#F5A500] transition-colors mb-1.5" style="color:var(--color-on-surface)">
+          <h2 class="font-headline text-xl font-bold tracking-tight group-hover:text-[#F5A500] transition-colors mb-2" style="color:var(--color-on-surface)">
             {{ post.title }}
           </h2>
           <p class="text-sm line-clamp-2" style="color:var(--color-on-surface-variant)">{{ post.body }}</p>
         </a>
 
         {% if post.poll_options %}
-        {% set total_votes = post.poll_options | sum(attribute='vote_count') %}
         <div class="mt-3 flex flex-wrap gap-2">
           {% for opt in post.poll_options %}
-            <span class="text-xs px-2.5 py-1 rounded-sm" style="background-color:var(--color-surface); color:var(--color-on-surface-variant)">
+            <span class="text-xs px-3 py-1 rounded-sm" style="background-color:var(--color-surface); color:var(--color-on-surface-variant)">
               {{ opt.text }} <strong class="text-[#F5A500]">({{ opt.vote_count }})</strong>
             </span>
           {% endfor %}
         </div>
         {% endif %}
 
-        <div class="mt-3 flex items-center gap-4 text-xs font-bold" style="color:var(--color-on-surface-variant)">
-          <a href="{{ url_for('community_thread', post_id=post.id) }}" class="inline-flex items-center gap-1.5 hover:text-[#F5A500] transition-colors">
+        <div class="mt-4">
+          <a href="{{ url_for('community_thread', post_id=post.id) }}" class="community-reply-link">
             <span class="material-symbols-outlined text-sm">forum</span>
-            {{ reply_count }} {{ 'reply' if reply_count == 1 else 'replies' }}
+            <span>{{ reply_count }} {{ 'reply' if reply_count == 1 else 'replies' }}</span>
           </a>
         </div>
       </div>
@@ -191,7 +183,7 @@
 
   <!-- ══ PAGINATION ══ -->
   {% if posts_pagination.pages > 1 %}
-  <div class="mt-10 flex justify-center items-center gap-6 text-xs font-bold uppercase tracking-widest">
+  <div class="mt-10 flex justify-center items-center gap-6 text-xs font-bold">
     {% if posts_pagination.has_prev %}
       <a href="{{ url_for('community_feed', page=posts_pagination.prev_num, flair=flair, q=q, sort=sort) }}" class="hover:text-[#F5A500]">Previous</a>
     {% endif %}
@@ -223,10 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = form.querySelector('.community-like-btn');
         const countEl = form.querySelector('.community-like-count');
         if (countEl) countEl.textContent = data.like_count;
-        if (btn) {
-          btn.classList.toggle('text-[#F5A500]', data.liked);
-          btn.style.color = data.liked ? '' : 'var(--color-on-surface-variant)';
-        }
+        if (btn) btn.classList.toggle('is-liked', data.liked);
       } catch (err) {
         form.submit();
       }

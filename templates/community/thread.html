@@ -3,27 +3,30 @@
 {% block title %}{{ post.title }} | BlogPy Community{% endblock %}
 
 {% macro render_community_reply(reply, post, form, logged_in, csrf_token, is_nested=False) %}
-<div class="relative {% if is_nested %}ml-6 sm:ml-10 pl-4 border-l-2 border-[#F5A500]/25{% endif %} mt-4">
-  <div class="p-5 rounded-xl border {% if post.solved_comment_id == reply.id %}border-green-500/60 bg-green-500/5{% endif %}" style="{% if post.solved_comment_id != reply.id %}border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high){% endif %}">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-      <div class="flex items-center gap-2">
-        <img src="{{ reply.author.email | gravatar }}" alt="{{ reply.author.name }}" class="w-7 h-7 rounded-full">
-        <a href="{{ url_for('public_profile', username=reply.author.username) }}" class="text-xs font-bold hover:text-[#F5A500]">
-          {{ reply.author.name }} <span class="font-mono opacity-60">@{{ reply.author.username }}</span>
+<div class="relative mt-4 {% if is_nested %}community-reply-nested{% endif %}">
+  <div class="community-reply-card {% if post.solved_comment_id == reply.id %}is-accepted{% endif %}">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="{{ reply.author.email | gravatar }}" alt="{{ reply.author.name }}" class="community-avatar">
+        <a href="{{ url_for('public_profile', username=reply.author.username) }}" class="text-sm font-bold hover:text-[#F5A500] transition-colors">
+          {{ reply.author.name }} <span class="font-mono text-xs" style="color:var(--color-on-surface-variant)">@{{ reply.author.username }}</span>
         </a>
         {% if post.solved_comment_id == reply.id %}
-          <span class="text-[10px] font-black uppercase tracking-widest text-green-500">• Accepted Answer</span>
+          <span class="community-badge-solved">
+            <span class="material-symbols-outlined text-xs">check_circle</span>
+            Accepted Answer
+          </span>
         {% endif %}
       </div>
-      <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">{{ reply.created_at.strftime('%b %d, %Y') }}</span>
+      <span class="text-xs font-semibold" style="color:var(--color-on-surface-variant)">{{ reply.created_at.strftime('%b %d, %Y') }}</span>
     </div>
 
-    <p class="text-sm whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]" style="color:var(--color-on-surface)">{{ reply.text }}</p>
+    <p class="community-body-text text-sm">{{ reply.text }}</p>
 
     <div class="mt-3 flex flex-wrap items-center gap-4">
       {% if logged_in and (not post.is_locked or current_user.is_admin) %}
       <button type="button" onclick="toggleCommunityReply({{ reply.id }})"
-              class="text-[10px] font-black uppercase tracking-widest text-[#F5A500] hover:underline bg-transparent border-0 cursor-pointer p-0">
+              class="community-action-link text-[#F5A500]">
         Reply
       </button>
       {% endif %}
@@ -31,7 +34,7 @@
       {% if logged_in and not is_nested and post.flair == 'Question' and (current_user.id == post.author_id or current_user.is_admin) %}
       <form method="POST" action="{{ url_for('community_toggle_solve', post_id=post.id, comment_id=reply.id) }}" style="display:inline;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="text-[10px] font-black uppercase tracking-widest text-green-500 hover:underline bg-transparent border-0 cursor-pointer p-0">
+        <button type="submit" class="community-action-link" style="color:#16a34a;">
           {% if post.solved_comment_id == reply.id %}Unmark Answer{% else %}Mark as Answer{% endif %}
         </button>
       </form>
@@ -39,14 +42,14 @@
     </div>
 
     {% if logged_in and (not post.is_locked or current_user.is_admin) %}
-    <form id="community-reply-form-{{ reply.id }}" method="POST" action="{{ url_for('community_thread', post_id=post.id) }}" class="hidden mt-3 space-y-2">
+    <form id="community-reply-form-{{ reply.id }}" method="POST" action="{{ url_for('community_thread', post_id=post.id) }}" class="hidden mt-4 space-y-3">
       {{ form.csrf_token }}
       <input type="hidden" name="parent_id" value="{{ reply.id }}">
-      <textarea name="comment" rows="2" maxlength="500" required placeholder="Reply to {{ reply.author.name }}..."
+      <textarea name="comment" aria-label="Reply to {{ reply.author.name }}" rows="2" maxlength="500" required placeholder="Reply to {{ reply.author.name }}..."
                 class="w-full p-3 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]"
                 style="background-color:var(--color-surface); color:var(--color-on-surface)"></textarea>
       <div class="flex justify-end">
-        <button type="submit" class="bg-[#F5A500] text-[#402b00] px-4 py-1.5 rounded-sm text-xs font-bold uppercase tracking-widest cursor-pointer border-0">Send Reply</button>
+        <button type="submit" class="community-btn-primary">Send Reply</button>
       </div>
     </form>
     {% endif %}
@@ -59,151 +62,151 @@
 {% endmacro %}
 
 {% block content %}
-<main class="pt-28 pb-24 max-w-4xl mx-auto px-4 sm:px-8">
+<main class="community-wrap max-w-4xl mx-auto px-4 sm:px-8">
 
   <div class="mb-6">
-    <a href="{{ url_for('community_feed') }}" class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[#F5A500] hover:underline">
-      <span class="material-symbols-outlined text-sm">arrow_back</span> Back to Community
+    <a href="{{ url_for('community_feed') }}" class="community-reply-link text-[#F5A500]">
+      <span class="material-symbols-outlined text-sm">arrow_back</span>
+      <span>Back to Community</span>
     </a>
   </div>
 
   <!-- ══ THREAD CARD ══ -->
-  <article class="p-6 sm:p-8 rounded-xl border mb-8" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
-    <div class="flex items-start gap-5">
-      <form method="POST" action="{{ url_for('community_like_toggle', post_id=post.id) }}" class="community-like-form shrink-0 pt-1">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit"
-                class="community-like-btn flex flex-col items-center gap-1 bg-transparent border-0 cursor-pointer p-1 transition-colors {% if user_liked %}text-[#F5A500]{% else %}hover:text-[#F5A500]{% endif %}"
-                {% if not user_liked %}style="color:var(--color-on-surface-variant)"{% endif %}
-                title="Upvote">
-          <span class="material-symbols-outlined text-2xl">thumb_up</span>
-          <span class="community-like-count text-sm font-extrabold">{{ post.like_count }}</span>
-        </button>
-      </form>
+  <article class="community-thread-card">
+    <form method="POST" action="{{ url_for('community_like_toggle', post_id=post.id) }}" class="community-like-form" style="flex-shrink:0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit"
+              aria-label="Upvote discussion"
+              class="community-upvote-btn {% if user_liked %}is-liked{% endif %}">
+        <span class="material-symbols-outlined text-2xl">thumb_up</span>
+        <span class="community-like-count text-sm font-extrabold">{{ post.like_count }}</span>
+      </button>
+    </form>
 
-      <div class="flex-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2.5 mb-3">
-          {% if post.is_pinned %}
-            <span class="px-2 py-0.5 rounded-sm text-[10px] font-black uppercase tracking-widest bg-[#F5A500] text-[#402b00]">Pinned</span>
-          {% endif %}
-          <span class="text-[10px] font-black uppercase tracking-widest text-[#F5A500]">{{ post.flair }}</span>
-          {% if post.solved_comment_id %}
-            <span class="text-[10px] font-bold uppercase tracking-widest text-green-500">• Solved</span>
-          {% endif %}
-          {% if post.is_locked %}
-            <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">• Locked</span>
-          {% endif %}
-        </div>
-
-        <h1 class="font-headline text-2xl sm:text-4xl font-extrabold tracking-tight mb-4" style="color:var(--color-on-surface)">
-          {{ post.title }}
-        </h1>
-
-        <div class="flex items-center gap-3 mb-6">
-          <img src="{{ post.author.email | gravatar }}" alt="{{ post.author.name }}" class="w-9 h-9 rounded-full">
-          <div>
-            <a href="{{ url_for('public_profile', username=post.author.username) }}" class="text-sm font-bold hover:text-[#F5A500]">
-              {{ post.author.name }} <span class="font-mono text-xs opacity-60">@{{ post.author.username }}</span>
-            </a>
-            <p class="text-[11px] uppercase tracking-widest opacity-60">{{ post.created_at.strftime('%B %d, %Y') }} • {{ total_replies }} {{ 'reply' if total_replies == 1 else 'replies' }}</p>
-          </div>
-        </div>
-
-        <div class="text-base whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]" style="color:var(--color-on-surface)">{{ post.body }}</div>
-
-        <!-- ══ INTERACTIVE POLL / MCQ ══ -->
-        {% if post.poll_options %}
-        {% set total_votes = post.poll_options | sum(attribute='vote_count') %}
-        <div id="poll-container" class="mt-6 p-5 rounded-lg space-y-3" style="background-color:var(--color-surface)">
-          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-widest">
-            <span class="text-[#F5A500] flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">ballot</span> Poll / MCQ
-            </span>
-            <span id="poll-total-votes" style="color:var(--color-on-surface-variant)">{{ total_votes }} {{ 'vote' if total_votes == 1 else 'votes' }}</span>
-          </div>
-
-          <div class="space-y-2">
-            {% for opt in post.poll_options %}
-            {% set pct = ((opt.vote_count / total_votes) * 100) | round | int if total_votes else 0 %}
-            <form method="POST" action="{{ url_for('community_poll_vote', post_id=post.id, option_id=opt.id) }}" class="community-poll-form" data-option-id="{{ opt.id }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit"
-                      class="poll-option-btn relative w-full text-left px-4 py-3 rounded overflow-hidden cursor-pointer border-0 transition-all"
-                      style="background-color:var(--color-surface-container-high); color:var(--color-on-surface)">
-                <div class="poll-bar absolute inset-y-0 left-0 bg-[#F5A500]/20 transition-all duration-300" style="width: {{ pct }}%;"></div>
-                <div class="relative z-10 flex items-center justify-between gap-3 text-sm font-semibold">
-                  <span class="flex items-center gap-2">
-                    <span class="poll-check material-symbols-outlined text-base text-[#F5A500] {% if user_vote_option_id != opt.id %}hidden{% endif %}">check_circle</span>
-                    <span>{{ opt.text }}</span>
-                  </span>
-                  <span class="poll-stats text-xs font-bold shrink-0" style="color:var(--color-on-surface-variant)">{{ pct }}% ({{ opt.vote_count }})</span>
-                </div>
-              </button>
-            </form>
-            {% endfor %}
-          </div>
-        </div>
+    <div class="flex-1 min-w-0">
+      <div class="community-meta-row">
+        {% if post.is_pinned %}
+          <span class="community-badge-pinned">Pinned</span>
         {% endif %}
-
-        {% if logged_in and (current_user.id == post.author_id or current_user.is_admin) %}
-        <div class="mt-6 pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center gap-4">
-          {% if current_user.is_admin %}
-          <form method="POST" action="{{ url_for('community_toggle_pin', post_id=post.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="text-xs font-bold uppercase tracking-widest text-[#F5A500] hover:underline cursor-pointer bg-transparent border-0 p-0">
-              {{ 'Unpin Thread' if post.is_pinned else 'Pin Thread' }}
-            </button>
-          </form>
-          <form method="POST" action="{{ url_for('community_toggle_lock', post_id=post.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="text-xs font-bold uppercase tracking-widest hover:text-[#F5A500] cursor-pointer bg-transparent border-0 p-0" style="color:var(--color-on-surface-variant)">
-              {{ 'Unlock Thread' if post.is_locked else 'Lock Thread' }}
-            </button>
-          </form>
-          {% endif %}
-          <form method="POST" action="{{ url_for('community_delete_post', post_id=post.id) }}" class="delete-post-form">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest bg-red-500 text-white cursor-pointer border-0 hover:brightness-110">
-              Delete
-            </button>
-          </form>
-        </div>
+        <span class="community-flair">{{ post.flair }}</span>
+        {% if post.solved_comment_id %}
+          <span class="community-badge-solved">
+            <span class="material-symbols-outlined text-xs">check_circle</span>
+            Solved
+          </span>
+        {% endif %}
+        {% if post.is_locked %}
+          <span class="community-badge-locked">Locked</span>
         {% endif %}
       </div>
+
+      <h1 class="font-headline text-2xl md:text-4xl font-extrabold tracking-tight mb-4" style="color:var(--color-on-surface)">
+        {{ post.title }}
+      </h1>
+
+      <div class="flex items-center gap-3 mb-6">
+        <img src="{{ post.author.email | gravatar }}" alt="{{ post.author.name }}" class="community-avatar-lg">
+        <div>
+          <a href="{{ url_for('public_profile', username=post.author.username) }}" class="text-sm font-bold hover:text-[#F5A500] transition-colors">
+            {{ post.author.name }} <span class="font-mono text-xs" style="color:var(--color-on-surface-variant)">@{{ post.author.username }}</span>
+          </a>
+          <p class="text-xs" style="color:var(--color-on-surface-variant)">{{ post.created_at.strftime('%B %d, %Y') }} — {{ total_replies }} {{ 'reply' if total_replies == 1 else 'replies' }}</p>
+        </div>
+      </div>
+
+      <div class="community-body-text text-base">{{ post.body }}</div>
+
+      <!-- ══ INTERACTIVE POLL / MCQ ══ -->
+      {% if post.poll_options %}
+      {% set total_votes = post.poll_options | sum(attribute='vote_count') %}
+      <div id="poll-container" class="community-poll-box space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-[#F5A500] inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">ballot</span>
+            <span>Poll / MCQ</span>
+          </span>
+          <span id="poll-total-votes" style="color:var(--color-on-surface-variant)">{{ total_votes }} {{ 'vote' if total_votes == 1 else 'votes' }}</span>
+        </div>
+
+        <div class="space-y-2">
+          {% for opt in post.poll_options %}
+          {% set pct = ((opt.vote_count / total_votes) * 100) | round | int if total_votes else 0 %}
+          <form method="POST" action="{{ url_for('community_poll_vote', post_id=post.id, option_id=opt.id) }}" class="community-poll-form" data-option-id="{{ opt.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="community-poll-option">
+              <div class="community-poll-bar poll-bar" style="width: {{ pct }}%;"></div>
+              <div class="relative z-10 flex items-center justify-between gap-3 text-sm font-semibold">
+                <span class="flex items-center gap-2">
+                  <span class="poll-check material-symbols-outlined text-base text-[#F5A500] {% if user_vote_option_id != opt.id %}hidden{% endif %}">check_circle</span>
+                  <span>{{ opt.text }}</span>
+                </span>
+                <span class="poll-stats text-xs font-bold" style="color:var(--color-on-surface-variant); flex-shrink:0;">{{ pct }}% ({{ opt.vote_count }})</span>
+              </div>
+            </button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if logged_in and (current_user.id == post.author_id or current_user.is_admin) %}
+      <div class="community-divider">
+        {% if current_user.is_admin %}
+        <form method="POST" action="{{ url_for('community_toggle_pin', post_id=post.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="community-action-link text-[#F5A500]">
+            {{ 'Unpin Thread' if post.is_pinned else 'Pin Thread' }}
+          </button>
+        </form>
+        <form method="POST" action="{{ url_for('community_toggle_lock', post_id=post.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="community-action-link">
+            {{ 'Unlock Thread' if post.is_locked else 'Lock Thread' }}
+          </button>
+        </form>
+        {% endif %}
+        <form method="POST" action="{{ url_for('community_delete_post', post_id=post.id) }}" class="delete-post-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="community-action-link" style="color:#ef4444;">
+            Delete Thread
+          </button>
+        </form>
+      </div>
+      {% endif %}
     </div>
   </article>
 
   <!-- ══ REPLY FORM ══ -->
   <section class="mb-8">
     {% if post.is_locked and not (logged_in and current_user.is_admin) %}
-      <div class="p-4 rounded-xl text-sm opacity-75" style="background-color:var(--color-surface-container-high)">
+      <div class="p-4 rounded-xl text-sm" style="background-color:var(--color-surface-container-high); color:var(--color-on-surface-variant)">
         This discussion has been locked by a moderator.
       </div>
     {% elif logged_in %}
-      <form method="POST" action="{{ url_for('community_thread', post_id=post.id) }}" class="p-6 rounded-xl space-y-4" style="background-color:var(--color-surface-container-high)">
+      <form method="POST" action="{{ url_for('community_thread', post_id=post.id) }}" class="p-6 rounded-xl border space-y-4" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
         {{ form.csrf_token }}
         <input type="hidden" name="parent_id" value="">
-        <label class="block text-xs font-bold uppercase tracking-widest" style="color:var(--color-on-surface-variant)">Add a Reply</label>
-        {{ form.comment(rows=3, maxlength="500", required=true, class="w-full p-4 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)", placeholder="Share your thoughts, answer, or feedback...") }}
+        <label for="community-main-reply" class="block text-xs font-bold" style="color:var(--color-on-surface-variant)">Add a Reply</label>
+        {{ form.comment(id="community-main-reply", rows=3, maxlength="500", required=true, class="w-full p-4 rounded border-none text-sm focus:ring-2 focus:ring-[#F5A500]", style="background-color:var(--color-surface); color:var(--color-on-surface)", placeholder="Share your thoughts, answer, or feedback...") }}
         <div class="flex justify-end">
-          {{ form.submit(class="bg-[#F5A500] text-[#402b00] px-6 py-2.5 rounded-sm font-headline font-bold uppercase tracking-widest text-xs cursor-pointer border-0 hover:brightness-110") }}
+          {{ form.submit(class="community-btn-primary") }}
         </div>
       </form>
     {% else %}
-      <div class="p-5 rounded-xl flex items-center justify-between gap-4" style="background-color:var(--color-surface-container-high)">
-        <span class="text-sm opacity-80">Log in to join this discussion.</span>
-        <a href="{{ url_for('login') }}" class="bg-[#F5A500] text-[#402b00] px-5 py-2 rounded-sm text-xs font-bold uppercase tracking-widest">Login</a>
+      <div class="p-5 rounded-xl border flex items-center justify-between gap-4" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
+        <span class="text-sm" style="color:var(--color-on-surface-variant)">Log in to join this discussion.</span>
+        <a href="{{ url_for('login') }}" class="community-btn-primary">Login</a>
       </div>
     {% endif %}
   </section>
 
   <!-- ══ REPLIES LIST ══ -->
   <section>
-    <h2 class="font-headline text-xl font-extrabold uppercase tracking-tight mb-4">Replies ({{ total_replies }})</h2>
+    <h2 class="font-headline text-xl font-extrabold tracking-tight mb-4" style="color:var(--color-on-surface)">Replies ({{ total_replies }})</h2>
     {% for reply in comments %}
       {{ render_community_reply(reply, post, form, logged_in, csrf_token, False) }}
     {% else %}
-      <p class="text-sm opacity-70 py-6">No replies yet. Start the conversation above.</p>
+      <p class="text-sm py-6" style="color:var(--color-on-surface-variant)">No replies yet. Start the conversation above.</p>
     {% endfor %}
   </section>
 </main>
@@ -233,10 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = form.querySelector('.community-like-btn');
         const countEl = form.querySelector('.community-like-count');
         if (countEl) countEl.textContent = data.like_count;
-        if (btn) {
-          btn.classList.toggle('text-[#F5A500]', data.liked);
-          btn.style.color = data.liked ? '' : 'var(--color-on-surface-variant)';
-        }
+        if (btn) btn.classList.toggle('is-liked', data.liked);
       } catch (err) {
         form.submit();
       }
