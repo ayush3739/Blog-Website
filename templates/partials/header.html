@@ -6,6 +6,7 @@
       <div class="hidden lg:flex gap-6 items-center">
         <a class="{% if request.endpoint == 'get_all_posts' %}nav-link-active{% else %}nav-link{% endif %} font-headline tracking-tight font-bold" href="{{ url_for('get_all_posts') }}">Home</a>
         <a class="{% if request.endpoint == 'show_post' %}nav-link-active{% else %}nav-link{% endif %} font-headline tracking-tight font-bold" href="{{ url_for('all_posts') }}">Posts</a>
+        <a class="{% if request.endpoint in ('community_feed', 'community_thread') %}nav-link-active{% else %}nav-link{% endif %} font-headline tracking-tight font-bold" href="{{ url_for('community_feed') }}">Community</a>
         <a class="{% if request.endpoint == 'about' %}nav-link-active{% else %}nav-link{% endif %} font-headline tracking-tight font-bold" href="{{ url_for('about') }}">About</a>
         <a class="{% if request.endpoint == 'contact' %}nav-link-active{% else %}nav-link{% endif %} font-headline tracking-tight font-bold" href="{{ url_for('contact') }}">Contact</a>
       </div>
@@ -39,6 +40,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-col gap-3">
       <a class="nav-link font-headline font-bold py-3 px-2 rounded-lg {% if request.endpoint == 'get_all_posts' %}nav-link-active{% endif %}" href="{{ url_for('get_all_posts') }}">Home</a>
       <a class="nav-link font-headline font-bold py-3 px-2 rounded-lg {% if request.endpoint == 'show_post' %}nav-link-active{% endif %}" href="{{ url_for('all_posts') }}">Posts</a>
+      <a class="nav-link font-headline font-bold py-3 px-2 rounded-lg {% if request.endpoint in ('community_feed', 'community_thread') %}nav-link-active{% endif %}" href="{{ url_for('community_feed') }}">Community</a>
       <a class="nav-link font-headline font-bold py-3 px-2 rounded-lg {% if request.endpoint == 'about' %}nav-link-active{% endif %}" href="{{ url_for('about') }}">About</a>
       <a class="nav-link font-headline font-bold py-3 px-2 rounded-lg {% if request.endpoint == 'contact' %}nav-link-active{% endif %}" href="{{ url_for('contact') }}">Contact</a>
 

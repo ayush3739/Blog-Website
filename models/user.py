@@ -21,3 +21,6 @@ class User(UserMixin, db.Model):
     comments = relationship("Comments", back_populates="comment_author")
     likes = relationship("Like", back_populates="user")
     bookmarks = relationship("BookMark", back_populates="user")
+    community_posts = relationship("CommunityPost", back_populates="author")
+    community_comments = relationship("CommunityComment", back_populates="author")
+    community_likes = relationship("CommunityLike", back_populates="user")

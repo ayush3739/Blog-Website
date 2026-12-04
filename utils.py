@@ -151,7 +151,7 @@ RESERVED_USERNAMES = {
     "all-posts", "post", "new-post", "profile", "edit-profile",
     "edit-post", "delete", "about", "contact", "like", "bookmark",
     "newsletter-subs", "sitemap.xml", "robots.txt", "too-many-requests",
-    "static", "api", "admin", "user", "users",
+    "static", "api", "admin", "user", "users", "community",
 }
 
 _USERNAME_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9_-]{1,28}[a-z0-9])?$")
