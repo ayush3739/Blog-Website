@@ -21,13 +21,13 @@
 
     {% if logged_in %}
       <button type="button" onclick="document.getElementById('new-discussion-box').classList.toggle('hidden')"
-              class="bg-[#F5A500] text-[#402b00] px-6 py-3 font-headline font-extrabold uppercase tracking-widest text-xs hover:brightness-110 transition-all cursor-pointer shrink-0 flex items-center gap-2">
+              class="self-start md:self-end inline-flex items-center gap-2 bg-[#F5A500] text-[#402b00] px-6 py-3 rounded-sm font-headline font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all cursor-pointer shrink-0 h-fit whitespace-nowrap">
         <span class="material-symbols-outlined text-base">add_comment</span>
         New Discussion
       </button>
     {% else %}
       <a href="{{ url_for('login') }}"
-         class="bg-[#F5A500] text-[#402b00] px-6 py-3 font-headline font-extrabold uppercase tracking-widest text-xs hover:brightness-110 transition-all shrink-0 text-center">
+         class="self-start md:self-end inline-flex items-center justify-center bg-[#F5A500] text-[#402b00] px-6 py-3 rounded-sm font-headline font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all shrink-0 h-fit whitespace-nowrap">
         Login to Post
       </a>
     {% endif %}
@@ -65,34 +65,38 @@
 
   <!-- ══ FILTERS & SEARCH ══ -->
   <section class="mb-8 space-y-4">
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2.5">
       <a href="{{ url_for('community_feed', q=q, sort=sort) }}"
-         class="px-3 py-1.5 text-xs font-bold uppercase tracking-widest border transition-all {% if not flair %}bg-[#F5A500] text-[#402b00] border-[#F5A500]{% else %}border-black/10 dark:border-white/10 hover:border-[#F5A500]{% endif %}">
+         class="px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest border transition-all {% if not flair %}bg-[#F5A500] text-[#402b00] border-[#F5A500]{% else %}hover:border-[#F5A500]{% endif %}"
+         {% if flair %}style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high); color:var(--color-on-surface)"{% endif %}>
         All
       </a>
       {% for f in flairs %}
       <a href="{{ url_for('community_feed', flair=f, q=q, sort=sort) }}"
-         class="px-3 py-1.5 text-xs font-bold uppercase tracking-widest border transition-all {% if flair == f %}bg-[#F5A500] text-[#402b00] border-[#F5A500]{% else %}border-black/10 dark:border-white/10 hover:border-[#F5A500]{% endif %}">
+         class="px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest border transition-all {% if flair == f %}bg-[#F5A500] text-[#402b00] border-[#F5A500]{% else %}hover:border-[#F5A500]{% endif %}"
+         {% if flair != f %}style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high); color:var(--color-on-surface)"{% endif %}>
         {{ f }}
       </a>
       {% endfor %}
     </div>
 
-    <form method="GET" action="{{ url_for('community_feed') }}" class="flex flex-col sm:flex-row gap-2">
-      {% if flair %}<input type="hidden" name="flair" value="{{ flair }}">{% endif %}
-      <input type="text" name="q" value="{{ q }}" placeholder="Search discussions..."
-             class="flex-1 px-4 py-2.5 text-sm border border-black/10 dark:border-white/10 focus:ring-1 focus:ring-[#F5A500]"
-             style="background-color:var(--color-surface); color:var(--color-on-surface)">
-      <select name="sort" class="px-4 py-2.5 text-sm font-semibold border border-black/10 dark:border-white/10 cursor-pointer"
-              style="background-color:var(--color-surface); color:var(--color-on-surface)">
-        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
-        <option value="likes" {% if sort == 'likes' %}selected{% endif %}>Most Upvoted</option>
-        <option value="discussed" {% if sort == 'discussed' %}selected{% endif %}>Most Discussed</option>
-      </select>
-      <button type="submit" class="bg-[#F5A500] text-[#402b00] px-5 py-2.5 font-bold uppercase tracking-widest text-xs cursor-pointer">
-        Filter
-      </button>
-    </form>
+    <div class="p-3 rounded-lg" style="background-color:var(--color-surface-container-high)">
+      <form method="GET" action="{{ url_for('community_feed') }}" class="flex flex-col sm:flex-row gap-2">
+        {% if flair %}<input type="hidden" name="flair" value="{{ flair }}">{% endif %}
+        <input type="text" name="q" value="{{ q }}" placeholder="Search discussions..."
+               class="flex-1 px-4 py-2 text-sm font-semibold border-none rounded focus:ring-2 focus:ring-[#F5A500]"
+               style="background-color:var(--color-surface); color:var(--color-on-surface)">
+        <select name="sort" class="px-4 py-2 text-sm font-semibold border-none rounded cursor-pointer focus:ring-2 focus:ring-[#F5A500]"
+                style="background-color:var(--color-surface); color:var(--color-on-surface)">
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+          <option value="likes" {% if sort == 'likes' %}selected{% endif %}>Most Upvoted</option>
+          <option value="discussed" {% if sort == 'discussed' %}selected{% endif %}>Most Discussed</option>
+        </select>
+        <button type="submit" class="bg-[#F5A500] text-[#402b00] px-5 py-2 rounded font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all cursor-pointer shrink-0">
+          Filter
+        </button>
+      </form>
+    </div>
   </section>
 
   <!-- ══ THREADS LIST ══ -->
@@ -145,10 +149,10 @@
       </div>
     </article>
     {% else %}
-    <div class="text-center py-16 border border-dashed border-black/15 dark:border-white/15">
-      <span class="material-symbols-outlined text-5xl text-[#F5A500]/50 mb-3">forum</span>
-      <p class="font-headline font-bold text-lg mb-1">No discussions yet</p>
-      <p class="text-sm opacity-70">Be the first to start a conversation in the community.</p>
+    <div class="text-center py-16 rounded-lg border" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
+      <span class="material-symbols-outlined text-5xl text-[#F5A500]/60 mb-3">forum</span>
+      <p class="font-headline font-bold text-lg mb-1" style="color:var(--color-on-surface)">No discussions yet</p>
+      <p class="text-sm" style="color:var(--color-on-surface-variant)">Be the first to start a conversation in the community.</p>
     </div>
     {% endfor %}
   </section>
