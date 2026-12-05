@@ -86,129 +86,129 @@
     </div>
   </section>
 
-  {% if logged_in %}
-  <!-- ══ DEFERRED FOLLOWING STRIP ══ -->
-  <section id="home-following-section" class="hidden home-following-strip">
-    <div class="flex items-center justify-between gap-4 mb-4">
-      <h2 class="text-xl font-headline font-bold tracking-tight" style="color:var(--color-on-surface)">From Authors You Follow</h2>
-      <a href="{{ url_for('all_posts', feed='following') }}" class="text-xs font-bold inline-flex items-center gap-1" style="color:var(--color-accent-ink)">
-        <span>See all</span>
-        <span class="material-symbols-outlined text-sm">arrow_forward</span>
-      </a>
-    </div>
-    <div id="home-following-grid" class="home-following-grid"></div>
-  </section>
-  <script>
-  window.addEventListener('load', function () {
-    const loadFollowing = async () => {
-      try {
-        const res = await fetch('/api/following-feed');
-        if (!res.ok) return;
-        const data = await res.json();
-        const section = document.getElementById('home-following-section');
-        const grid = document.getElementById('home-following-grid');
-        if (!section || !grid) return;
-        grid.innerHTML = '';
-        if (!data.items || !data.items.length) {
-          const empty = document.createElement('div');
-          empty.className = 'home-following-empty';
-          const msg = document.createElement('span');
-          msg.className = 'text-xs font-semibold';
-          msg.style.color = 'var(--color-on-surface-variant)';
-          msg.textContent = data.has_following
-            ? 'No recent dispatches from authors you follow yet.'
-            : 'Follow authors in Community or on their profile to see their latest posts here.';
-          const cta = document.createElement('a');
-          cta.href = '{{ url_for("community_feed") }}';
-          cta.className = 'text-xs font-extrabold';
-          cta.style.color = 'var(--color-accent-ink)';
-          cta.textContent = 'Discover Authors →';
-          empty.appendChild(msg);
-          empty.appendChild(cta);
-          grid.style.display = 'block';
-          grid.appendChild(empty);
-          section.classList.remove('hidden');
-          return;
-        }
-        data.items.forEach((item) => {
-          const card = document.createElement('a');
-          card.href = '/post/' + item.slug;
-          card.className = 'home-following-card';
-
-          const top = document.createElement('div');
-          const headerRow = document.createElement('div');
-          headerRow.className = 'flex items-center justify-between gap-2 mb-3';
-
-          const badge = document.createElement('span');
-          badge.className = 'home-following-badge';
-          badge.textContent = '@' + item.author_username;
-          headerRow.appendChild(badge);
-
-          if (item.category) {
-            const cat = document.createElement('span');
-            cat.className = 'text-[0.65rem] font-bold';
-            cat.style.color = 'var(--color-on-surface-variant)';
-            cat.textContent = item.category;
-            headerRow.appendChild(cat);
-          }
-          top.appendChild(headerRow);
-
-          const title = document.createElement('h3');
-          title.className = 'home-following-title font-headline font-bold text-lg leading-snug mb-2 transition-colors';
-          title.style.color = 'var(--color-on-surface)';
-          title.textContent = item.title;
-          top.appendChild(title);
-
-          if (item.subtitle) {
-            const sub = document.createElement('p');
-            sub.className = 'text-sm line-clamp-2';
-            sub.style.color = 'var(--color-on-surface-variant)';
-            sub.textContent = item.subtitle;
-            top.appendChild(sub);
-          }
-
-          const footer = document.createElement('div');
-          footer.className = 'flex items-center justify-between gap-3 pt-3 mt-2 border-t text-[0.7rem] font-bold';
-          footer.style.borderColor = 'var(--color-outline-variant)';
-          footer.style.color = 'var(--color-on-surface-variant)';
-
-          const metaWrap = document.createElement('div');
-          metaWrap.className = 'flex items-center gap-3';
-          const dateSpan = document.createElement('span');
-          dateSpan.textContent = item.date;
-          const readSpan = document.createElement('span');
-          readSpan.textContent = `${item.read_time} min read`;
-          metaWrap.appendChild(dateSpan);
-          metaWrap.appendChild(readSpan);
-
-          const arrow = document.createElement('span');
-          arrow.className = 'material-symbols-outlined text-base';
-          arrow.style.color = 'var(--color-accent-ink)';
-          arrow.textContent = 'north_east';
-
-          footer.appendChild(metaWrap);
-          footer.appendChild(arrow);
-
-          card.appendChild(top);
-          card.appendChild(footer);
-          grid.appendChild(card);
-        });
-        section.classList.remove('hidden');
-      } catch (err) {}
-    };
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(loadFollowing, { timeout: 1200 });
-    } else {
-      setTimeout(loadFollowing, 150);
-    }
-  });
-  </script>
-  {% endif %}
-
   <!-- ══ RECENT POSTS (Bento Grid) ══ -->
 
   <section id="recent-posts" class="dispatches-section py-24">
     <div class="max-w-7xl mx-auto px-8">
+      {% if logged_in %}
+      <!-- ══ DEFERRED FOLLOWING STRIP ══ -->
+      <div id="home-following-section" class="hidden mb-16">
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <h2 class="text-2xl font-headline font-bold tracking-tight" style="color:var(--color-on-surface)">From Authors You Follow</h2>
+          <a href="{{ url_for('all_posts', feed='following') }}" class="text-xs font-bold inline-flex items-center gap-1" style="color:var(--color-accent-ink)">
+            <span>See all</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+        <div id="home-following-grid" class="home-following-grid"></div>
+      </div>
+      <script>
+      window.addEventListener('load', function () {
+        const loadFollowing = async () => {
+          try {
+            const res = await fetch('/api/following-feed');
+            if (!res.ok) return;
+            const data = await res.json();
+            const section = document.getElementById('home-following-section');
+            const grid = document.getElementById('home-following-grid');
+            if (!section || !grid) return;
+            grid.innerHTML = '';
+            if (!data.items || !data.items.length) {
+              const empty = document.createElement('div');
+              empty.className = 'home-following-empty';
+              const msg = document.createElement('span');
+              msg.className = 'text-xs font-semibold';
+              msg.style.color = 'var(--color-on-surface-variant)';
+              msg.textContent = data.has_following
+                ? 'No recent dispatches from authors you follow yet.'
+                : 'Follow authors in Community or on their profile to see their latest posts here.';
+              const cta = document.createElement('a');
+              cta.href = '{{ url_for("community_feed") }}';
+              cta.className = 'text-xs font-extrabold';
+              cta.style.color = 'var(--color-accent-ink)';
+              cta.textContent = 'Discover Authors →';
+              empty.appendChild(msg);
+              empty.appendChild(cta);
+              grid.style.display = 'block';
+              grid.appendChild(empty);
+              section.classList.remove('hidden');
+              return;
+            }
+            data.items.forEach((item) => {
+              const card = document.createElement('a');
+              card.href = '/post/' + item.slug;
+              card.className = 'home-following-card';
+
+              const top = document.createElement('div');
+              const headerRow = document.createElement('div');
+              headerRow.className = 'flex items-center justify-between gap-2 mb-3';
+
+              const badge = document.createElement('span');
+              badge.className = 'home-following-badge';
+              badge.textContent = '@' + item.author_username;
+              headerRow.appendChild(badge);
+
+              if (item.category) {
+                const cat = document.createElement('span');
+                cat.className = 'text-[0.65rem] font-bold';
+                cat.style.color = 'var(--color-on-surface-variant)';
+                cat.textContent = item.category;
+                headerRow.appendChild(cat);
+              }
+              top.appendChild(headerRow);
+
+              const title = document.createElement('h3');
+              title.className = 'home-following-title font-headline font-bold text-lg leading-snug mb-2 transition-colors';
+              title.style.color = 'var(--color-on-surface)';
+              title.textContent = item.title;
+              top.appendChild(title);
+
+              if (item.subtitle) {
+                const sub = document.createElement('p');
+                sub.className = 'text-sm line-clamp-2';
+                sub.style.color = 'var(--color-on-surface-variant)';
+                sub.textContent = item.subtitle;
+                top.appendChild(sub);
+              }
+
+              const footer = document.createElement('div');
+              footer.className = 'flex items-center justify-between gap-3 pt-3 mt-2 border-t text-[0.7rem] font-bold';
+              footer.style.borderColor = 'var(--color-outline-variant)';
+              footer.style.color = 'var(--color-on-surface-variant)';
+
+              const metaWrap = document.createElement('div');
+              metaWrap.className = 'flex items-center gap-3';
+              const dateSpan = document.createElement('span');
+              dateSpan.textContent = item.date;
+              const readSpan = document.createElement('span');
+              readSpan.textContent = `${item.read_time} min read`;
+              metaWrap.appendChild(dateSpan);
+              metaWrap.appendChild(readSpan);
+
+              const arrow = document.createElement('span');
+              arrow.className = 'material-symbols-outlined text-base';
+              arrow.style.color = 'var(--color-accent-ink)';
+              arrow.textContent = 'north_east';
+
+              footer.appendChild(metaWrap);
+              footer.appendChild(arrow);
+
+              card.appendChild(top);
+              card.appendChild(footer);
+              grid.appendChild(card);
+            });
+            section.classList.remove('hidden');
+          } catch (err) {}
+        };
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(loadFollowing, { timeout: 1200 });
+        } else {
+          setTimeout(loadFollowing, 150);
+        }
+      });
+      </script>
+      {% endif %}
+
       <div class="flex flex-col md:flex-row justify-between items-baseline mb-16 gap-4">
         <h2 class="text-4xl font-headline font-bold tracking-tight" style="color:var(--color-on-surface)">Recent Posts</h2>
         <div class="flex gap-4">
@@ -275,9 +275,9 @@
         {% endif %}
 
         <!-- Sidebar Posts -->
-        <div class="flex flex-col gap-8">
+        <div class="flex flex-col gap-8 h-full">
           {% if sidebar1 %}
-          <a href="{{ url_for('show_post', slug=sidebar1.slug) }}" class="bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
+          <a href="{{ url_for('show_post', slug=sidebar1.slug) }}" class="flex-1 bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
             <div class="relative">
               <span class="inline-block px-2 py-1 border border-[#F5A500]/30 text-[#F5A500] text-[0.6rem] font-bold rounded-sm mb-4">RECENT</span>
               <div class="absolute top-0 right-0 flex gap-2">
@@ -299,7 +299,7 @@
           </a>
           {% endif %}
           {% if sidebar2 %}
-          <a href="{{ url_for('show_post', slug=sidebar2.slug) }}" class="bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
+          <a href="{{ url_for('show_post', slug=sidebar2.slug) }}" class="flex-1 bg-[var(--color-background)] p-8 rounded-xl border border-[var(--color-outline-variant)] group flex flex-col justify-between transition-all overflow-hidden">
             <div class="relative">
               <span class="inline-block px-2 py-1 border border-[#F5A500]/30 text-[#F5A500] text-[0.6rem] font-bold rounded-sm mb-4">RECENT</span>
               <div class="absolute top-0 right-0 flex gap-2">
