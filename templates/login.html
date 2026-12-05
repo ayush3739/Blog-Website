@@ -45,7 +45,10 @@
             </a>
           </div>
           <div class="relative login-input-wrapper transition-all duration-300">
-            {{ form.password(class="login-input w-full border-none rounded-none py-4 px-4 focus:ring-0 text-sm transition-all", placeholder="••••••••") }}
+            {{ form.password(class="login-input password-input-has-toggle w-full border-none rounded-none py-4 px-4 focus:ring-0 text-sm transition-all", placeholder="••••••••") }}
+            <button type="button" class="password-toggle-btn" data-password-toggle aria-label="Show password" aria-pressed="false">
+              <span class="material-symbols-outlined text-lg">visibility</span>
+            </button>
           </div>
         </div>
 

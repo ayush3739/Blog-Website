@@ -332,4 +332,18 @@ document.addEventListener('DOMContentLoaded', () => {
       img.addEventListener('error', handleError, { once: true });
     }
   });
+
+  document.querySelectorAll('[data-password-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wrapper = btn.closest('.relative');
+      const input = wrapper ? wrapper.querySelector('input') : null;
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+    });
+  });
 });

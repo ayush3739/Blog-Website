@@ -2561,6 +2561,37 @@ html.dark {
   border-color: var(--color-accent-ink);
 }
 
+/* Password Visibility Toggle */
+.password-input-has-toggle {
+  padding-right: 2.75rem !important;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.password-toggle-btn:hover {
+  color: var(--color-accent-ink);
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
 .community-reply-link {
   display: inline-flex;
   align-items: center;

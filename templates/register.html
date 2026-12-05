@@ -92,7 +92,10 @@
           <label class="block text-[10px] uppercase tracking-[0.2em] font-bold text-[#747775] dark:text-[#d6d4d3] mb-2 transition-colors group-focus-within:text-primary">Create Password</label>
           <div class="relative flex items-center">
             <div class="absolute left-0 w-[2px] h-0 bg-primary transition-all duration-300 group-focus-within:h-full"></div>
-            {{ form.password(class="w-full bg-[#f8f9fa] dark:bg-[#111415] border-none focus:ring-0 p-4 pl-6 placeholder:text-[#79747e]/30 dark:placeholder:text-outline/50 font-headline font-bold text-lg tracking-tight snap-ooze text-black dark:text-white", placeholder="••••••••••••") }}
+            {{ form.password(class="password-input-has-toggle w-full bg-[#f8f9fa] dark:bg-[#111415] border-none focus:ring-0 p-4 pl-6 placeholder:text-[#79747e]/30 dark:placeholder:text-outline/50 font-headline font-bold text-lg tracking-tight snap-ooze text-black dark:text-white", placeholder="••••••••••••") }}
+            <button type="button" class="password-toggle-btn" data-password-toggle aria-label="Show password" aria-pressed="false">
+              <span class="material-symbols-outlined text-lg">visibility</span>
+            </button>
           </div>
           <p class="mt-2 text-[10px] text-[#79747e] dark:text-outline uppercase tracking-widest">Minimum 8 characters required</p>
           {% for error in form.password.errors %}
