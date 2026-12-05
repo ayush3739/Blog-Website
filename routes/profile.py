@@ -521,13 +521,15 @@ def register_profile_routes(app) -> None:
     def api_notifications():
         items = db.session.execute(
             db.select(Notification)
-            .where(Notification.user_id == current_user.id)
+            .where(
+                Notification.user_id == current_user.id,
+                Notification.is_read.is_(False),
+            )
             .order_by(Notification.id.desc())
             .limit(10)
         ).scalars().all()
-        unread = sum(1 for n in items if not n.is_read)
         return jsonify({
-            "unread_count": unread,
+            "unread_count": len(items),
             "items": [
                 {
                     "id": n.id,

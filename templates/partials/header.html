@@ -21,9 +21,7 @@
         <button id="notif-bell-btn" type="button" aria-label="Notifications" aria-expanded="false"
                 class="relative inline-flex items-center justify-center bg-transparent border-0 p-1 cursor-pointer">
           <span class="material-symbols-outlined nav-icon snap-ooze transition-all">notifications</span>
-          {% if unread_notification_count > 0 %}
-            <span id="notif-unread-badge" class="notif-badge">{{ unread_notification_count if unread_notification_count < 10 else '9+' }}</span>
-          {% endif %}
+          <span id="notif-unread-badge" class="notif-badge hidden"></span>
         </button>
         <div id="notif-dropdown" class="hidden notif-dropdown">
           <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:var(--color-outline-variant)">
@@ -113,7 +111,29 @@ document.addEventListener('DOMContentLoaded', function () {
   const notifDropdown = document.getElementById('notif-dropdown');
   const notifList = document.getElementById('notif-list');
   const markAllBtn = document.getElementById('notif-mark-all-btn');
+  const notifBadge = document.getElementById('notif-unread-badge');
   let notifLoaded = false;
+
+  function renderEmptyNotifs() {
+    if (!notifList) return;
+    notifList.innerHTML = '';
+    const empty = document.createElement('div');
+    empty.className = 'px-4 py-6 text-center text-xs';
+    empty.style.color = 'var(--color-on-surface-variant)';
+    empty.textContent = 'No unread notifications.';
+    notifList.appendChild(empty);
+  }
+
+  function updateNotifBadge(count) {
+    if (!notifBadge) return;
+    if (count > 0) {
+      notifBadge.textContent = count < 10 ? String(count) : '9+';
+      notifBadge.classList.remove('hidden');
+    } else {
+      notifBadge.classList.add('hidden');
+      notifBadge.textContent = '';
+    }
+  }
 
   async function loadNotifications() {
     if (!notifList) return;
@@ -121,19 +141,17 @@ document.addEventListener('DOMContentLoaded', function () {
       const res = await fetch('/api/notifications');
       if (!res.ok) return;
       const data = await res.json();
+      updateNotifBadge(data.unread_count || 0);
       notifList.innerHTML = '';
       if (!data.items || !data.items.length) {
-        const empty = document.createElement('div');
-        empty.className = 'px-4 py-6 text-center text-xs';
-        empty.style.color = 'var(--color-on-surface-variant)';
-        empty.textContent = 'No notifications yet.';
-        notifList.appendChild(empty);
+        renderEmptyNotifs();
+        notifLoaded = true;
         return;
       }
       data.items.forEach((n) => {
         const a = document.createElement('a');
         a.href = `/notifications/${n.id}/read`;
-        a.className = 'notif-item' + (n.is_read ? '' : ' is-unread');
+        a.className = 'notif-item is-unread';
         const msg = document.createElement('p');
         msg.className = 'text-xs font-semibold leading-snug';
         msg.style.color = 'var(--color-on-surface)';
@@ -151,6 +169,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   if (bellBtn && notifDropdown) {
+    window.addEventListener('load', function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(loadNotifications, { timeout: 1500 });
+      } else {
+        setTimeout(loadNotifications, 200);
+      }
+    });
+
     bellBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       const willOpen = notifDropdown.classList.contains('hidden');
@@ -174,9 +200,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (metaCsrf) headers['X-CSRFToken'] = metaCsrf.getAttribute('content');
       const res = await fetch('/notifications/read-all', { method: 'POST', headers });
       if (res.ok) {
-        const badge = document.getElementById('notif-unread-badge');
-        if (badge) badge.remove();
-        document.querySelectorAll('#notif-list .notif-item.is-unread').forEach(el => el.classList.remove('is-unread'));
+        updateNotifBadge(0);
+        renderEmptyNotifs();
       }
     });
   }

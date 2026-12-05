@@ -1,12 +1,11 @@
 import os
 from flask import Flask
-from flask_login import current_user
-from sqlalchemy import func, inspect, text
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from config import configure_app, get_instance_path
 from extensions import db, init_extensions, limiter
-from models import Category, Notification, Tag
+from models import Category, Tag
 from routes import register_routes
 from utils import seed_categories_and_tags, format_community_text
 
@@ -37,22 +36,6 @@ def create_app() -> Flask:
             app.logger.exception("Database initialization failed during startup: %s", e)
 
     app.jinja_env.filters["community_format"] = format_community_text
-
-    @app.context_processor
-    def inject_unread_notifications():
-        if not current_user.is_authenticated:
-            return {"unread_notification_count": 0}
-        try:
-            cnt = db.session.execute(
-                db.select(func.count(Notification.id)).where(
-                    Notification.user_id == current_user.id,
-                    Notification.is_read.is_(False),
-                )
-            ).scalar_one()
-            return {"unread_notification_count": int(cnt or 0)}
-        except SQLAlchemyError:
-            return {"unread_notification_count": 0}
-
     register_routes(app)
 
     @app.route("/health")
