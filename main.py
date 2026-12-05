@@ -2,6 +2,7 @@ import os
 from flask import Flask
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import configure_app, get_instance_path
 from extensions import db, init_extensions, limiter
@@ -12,10 +13,8 @@ from utils import seed_categories_and_tags, format_community_text
 
 def create_app() -> Flask:
     """Create and configure the Flask application."""
-    if os.getenv('VERCEL'):
-        app = Flask(__name__, instance_path='/tmp')
-    else:
-        app = Flask(__name__)
+    app = Flask(__name__, instance_path='/tmp') if os.getenv('VERCEL') else Flask(__name__)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     instance_path = get_instance_path(app)
     configure_app(app, instance_path)
