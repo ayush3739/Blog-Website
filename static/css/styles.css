@@ -2480,6 +2480,10 @@ html.dark {
   line-height: 1;
 }
 
+.notif-badge.hidden {
+  display: none;
+}
+
 .notif-dropdown {
   position: absolute;
   right: 0;
