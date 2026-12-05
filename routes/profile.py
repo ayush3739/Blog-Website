@@ -5,8 +5,8 @@ from sqlalchemy import func
 
 from extensions import db, limiter
 from forms import ProfileForm
-from models import BlogPost, BookMark, Category, Comments, CommunityComment, CommunityPost, User, UserFollow
-from utils import RESERVED_USERNAMES
+from models import BlogPost, BookMark, Category, Comments, CommunityComment, CommunityPost, Notification, User, UserFollow
+from utils import RESERVED_USERNAMES, create_notification
 
 
 def get_user_analytics(user_id: int) -> dict:
@@ -169,17 +169,44 @@ def _get_follow_stats(user_id: int) -> tuple[int, int]:
     return followers, following
 
 
+def _get_follow_lists(user_id: int) -> tuple[list[User], list[User]]:
+    """Return (followers_list, following_list) for a user."""
+    followers_list = db.session.execute(
+        db.select(User)
+        .join(UserFollow, UserFollow.follower_id == User.id)
+        .where(UserFollow.following_id == user_id)
+        .order_by(UserFollow.id.desc())
+    ).scalars().all()
+    following_list = db.session.execute(
+        db.select(User)
+        .join(UserFollow, UserFollow.following_id == User.id)
+        .where(UserFollow.follower_id == user_id)
+        .order_by(UserFollow.id.desc())
+    ).scalars().all()
+    return followers_list, following_list
+
+
 def register_profile_routes(app) -> None:
     @app.route('/profile')
     @login_required
     def profile():
         analytics = get_user_analytics(current_user.id)
         active_tab = request.args.get("tab", "posts")
-        if active_tab not in {"posts", "bookmarks", "comments", "analytics", "community"}:
+        if active_tab not in {"posts", "bookmarks", "comments", "community", "following", "network", "analytics"}:
             active_tab = "posts"
         cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
         community_pagination, community_reply_counts = _get_user_community_posts(current_user.id, cpage)
         follower_count, following_count = _get_follow_stats(current_user.id)
+        followers_users, following_users = _get_follow_lists(current_user.id)
+        following_ids = [u.id for u in following_users]
+        following_posts = []
+        if following_ids:
+            following_posts = db.session.execute(
+                db.select(BlogPost)
+                .where(BlogPost.author_id.in_(following_ids))
+                .order_by(BlogPost.id.desc())
+                .limit(20)
+            ).scalars().all()
         return render_template(
             'profile.html',
             logged_in=current_user.is_authenticated,
@@ -190,6 +217,10 @@ def register_profile_routes(app) -> None:
             active_tab=active_tab,
             follower_count=follower_count,
             following_count=following_count,
+            followers_users=followers_users,
+            following_users=following_users,
+            following_posts=following_posts,
+            my_following_ids=set(following_ids),
             csrf_token=generate_csrf(),
         )
 
@@ -251,22 +282,20 @@ def register_profile_routes(app) -> None:
         ).scalars().all()
 
         active_tab = request.args.get("tab", "posts")
-        if active_tab not in {"posts", "community"}:
+        if active_tab not in {"posts", "community", "network"}:
             active_tab = "posts"
         cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
         community_pagination, community_reply_counts = _get_user_community_posts(profile_user.id, cpage)
         follower_count, following_count = _get_follow_stats(profile_user.id)
-        is_following = False
-        if current_user.is_authenticated and current_user.id != profile_user.id:
-            is_following = (
+        followers_users, following_users = _get_follow_lists(profile_user.id)
+        my_following_ids: set[int] = set()
+        if current_user.is_authenticated:
+            my_following_ids = set(
                 db.session.execute(
-                    db.select(UserFollow.id).where(
-                        UserFollow.follower_id == current_user.id,
-                        UserFollow.following_id == profile_user.id,
-                    )
-                ).scalar_one_or_none()
-                is not None
+                    db.select(UserFollow.following_id).where(UserFollow.follower_id == current_user.id)
+                ).scalars().all()
             )
+        is_following = profile_user.id in my_following_ids
 
         return render_template(
             'public_profile.html',
@@ -278,6 +307,9 @@ def register_profile_routes(app) -> None:
             active_tab=active_tab,
             follower_count=follower_count,
             following_count=following_count,
+            followers_users=followers_users,
+            following_users=following_users,
+            my_following_ids=my_following_ids,
             is_following=is_following,
             csrf_token=generate_csrf(),
             logged_in=current_user.is_authenticated,
@@ -315,9 +347,67 @@ def register_profile_routes(app) -> None:
         else:
             db.session.add(UserFollow(follower_id=current_user.id, following_id=target.id))
             following = True
+            create_notification(
+                db,
+                Notification,
+                user_id=target.id,
+                actor_id=current_user.id,
+                kind="follow",
+                message=f"@{current_user.username} started following you",
+                link_url=f"/{current_user.username}",
+            )
         db.session.commit()
 
         follower_count, _ = _get_follow_stats(target.id)
         if is_ajax:
             return jsonify({"following": following, "follower_count": follower_count})
         return redirect(request.referrer or url_for("public_profile", username=target.username))
+
+    @app.route('/api/notifications')
+    @login_required
+    def api_notifications():
+        items = db.session.execute(
+            db.select(Notification)
+            .where(Notification.user_id == current_user.id)
+            .order_by(Notification.id.desc())
+            .limit(10)
+        ).scalars().all()
+        unread = sum(1 for n in items if not n.is_read)
+        return jsonify({
+            "unread_count": unread,
+            "items": [
+                {
+                    "id": n.id,
+                    "kind": n.kind,
+                    "message": n.message,
+                    "link_url": n.link_url,
+                    "is_read": n.is_read,
+                    "created_at": n.created_at.strftime("%b %d"),
+                }
+                for n in items
+            ],
+        })
+
+    @app.route('/notifications/<int:notif_id>/read')
+    @login_required
+    def read_notification(notif_id):
+        notif = db.get_or_404(Notification, notif_id)
+        if notif.user_id != current_user.id:
+            abort(403)
+        if not notif.is_read:
+            notif.is_read = True
+            db.session.commit()
+        return redirect(notif.link_url or url_for("get_all_posts"))
+
+    @app.route('/notifications/read-all', methods=["POST"])
+    @login_required
+    def read_all_notifications():
+        db.session.execute(
+            db.update(Notification)
+            .where(Notification.user_id == current_user.id, Notification.is_read.is_(False))
+            .values(is_read=True)
+        )
+        db.session.commit()
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return jsonify({"ok": True})
+        return redirect(request.referrer or url_for("get_all_posts"))

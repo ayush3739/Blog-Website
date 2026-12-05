@@ -3,15 +3,15 @@ import math
 import time
 
 import bleach
-from flask import abort, render_template, redirect, url_for, flash, request
+from flask import abort, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
 
 from extensions import db, limiter
 from forms import CreatePostForm, CommentForm, newsletterForm
-from models import BlogPost, Like, BookMark, Category, Tag, Comments, Series, UserFollow
-from utils import generate_unique_post_slug
+from models import BlogPost, Like, BookMark, Category, Tag, Comments, Series, UserFollow, Notification
+from utils import generate_unique_post_slug, notify_followers_of_post
 
 # Global storage for caching trending posts and category IDs
 trending_cache = {"posts": [], "last_updated": 0}
@@ -319,6 +319,8 @@ def register_post_routes(app) -> None:
             db.session.add(new_post)
             selected_tags = db.session.execute(db.select(Tag).where(Tag.id.in_(form.tags.data))).scalars().all()
             new_post.tags = selected_tags
+            db.session.flush()
+            notify_followers_of_post(db, UserFollow, Notification, author=current_user, post=new_post)
 
             db.session.commit()
             return redirect(url_for("get_all_posts"))
@@ -386,3 +388,34 @@ def register_post_routes(app) -> None:
         db.session.commit()
 
         return redirect(url_for('get_all_posts'))
+
+    @app.route("/api/following-feed")
+    def api_following_feed():
+        """Return latest 3 posts from authors the current user follows (deferred client fetch)."""
+        if not current_user.is_authenticated:
+            return jsonify({"items": []})
+        following_ids = db.session.execute(
+            db.select(UserFollow.following_id).where(UserFollow.follower_id == current_user.id)
+        ).scalars().all()
+        if not following_ids:
+            return jsonify({"items": []})
+        posts = db.session.execute(
+            db.select(BlogPost)
+            .options(selectinload(BlogPost.author), selectinload(BlogPost.category))
+            .where(BlogPost.author_id.in_(following_ids))
+            .order_by(BlogPost.id.desc())
+            .limit(3)
+        ).scalars().all()
+        return jsonify({
+            "items": [
+                {
+                    "title": p.title,
+                    "slug": p.slug,
+                    "author_username": p.author.username,
+                    "category": p.category.name if p.category else "",
+                    "read_time": p.read_time,
+                    "date": p.date,
+                }
+                for p in posts
+            ]
+        })

@@ -15,7 +15,27 @@
       <span id="theme-toggle" class="material-symbols-outlined nav-icon snap-ooze transition-all cursor-pointer" title="Toggle theme">dark_mode</span>
       <span class="material-symbols-outlined nav-icon cursor-pointer snap-ooze transition-all"
       onclick="window.location.href='{{ url_for('all_posts') }}?q='"
-      title="Search posts">search</span>      
+      title="Search posts">search</span>
+      {% if logged_in %}
+      <div class="relative" id="notif-bell-wrap">
+        <button id="notif-bell-btn" type="button" aria-label="Notifications" aria-expanded="false"
+                class="relative inline-flex items-center justify-center bg-transparent border-0 p-1 cursor-pointer">
+          <span class="material-symbols-outlined nav-icon snap-ooze transition-all">notifications</span>
+          {% if unread_notification_count > 0 %}
+            <span id="notif-unread-badge" class="notif-badge">{{ unread_notification_count if unread_notification_count < 10 else '9+' }}</span>
+          {% endif %}
+        </button>
+        <div id="notif-dropdown" class="hidden notif-dropdown">
+          <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:var(--color-outline-variant)">
+            <span class="font-headline font-extrabold text-xs" style="color:var(--color-on-surface)">Notifications</span>
+            <button id="notif-mark-all-btn" type="button" class="text-xs font-bold bg-transparent border-0 cursor-pointer" style="color:var(--color-accent-ink)">Mark all read</button>
+          </div>
+          <div id="notif-list" class="max-h-80 overflow-y-auto divide-y" style="border-color:var(--color-outline-variant)">
+            <div class="px-4 py-6 text-center text-xs" style="color:var(--color-on-surface-variant)">Loading...</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
       <button id="mobile-menu-toggle" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-white/10 bg-black/10 dark:bg-white/5 text-[#f0f0f2] hover:bg-black/20 transition-all" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
         <span class="material-symbols-outlined">menu</span>
       </button>
@@ -87,5 +107,78 @@ document.addEventListener('DOMContentLoaded', function () {
     if (menu.contains(event.target) || toggle.contains(event.target)) return;
     closeMenu();
   });
+
+  const bellBtn = document.getElementById('notif-bell-btn');
+  const bellWrap = document.getElementById('notif-bell-wrap');
+  const notifDropdown = document.getElementById('notif-dropdown');
+  const notifList = document.getElementById('notif-list');
+  const markAllBtn = document.getElementById('notif-mark-all-btn');
+  let notifLoaded = false;
+
+  async function loadNotifications() {
+    if (!notifList) return;
+    try {
+      const res = await fetch('/api/notifications');
+      if (!res.ok) return;
+      const data = await res.json();
+      notifList.innerHTML = '';
+      if (!data.items || !data.items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'px-4 py-6 text-center text-xs';
+        empty.style.color = 'var(--color-on-surface-variant)';
+        empty.textContent = 'No notifications yet.';
+        notifList.appendChild(empty);
+        return;
+      }
+      data.items.forEach((n) => {
+        const a = document.createElement('a');
+        a.href = `/notifications/${n.id}/read`;
+        a.className = 'notif-item' + (n.is_read ? '' : ' is-unread');
+        const msg = document.createElement('p');
+        msg.className = 'text-xs font-semibold leading-snug';
+        msg.style.color = 'var(--color-on-surface)';
+        msg.textContent = n.message;
+        const meta = document.createElement('span');
+        meta.className = 'block text-[0.65rem] mt-1';
+        meta.style.color = 'var(--color-on-surface-variant)';
+        meta.textContent = n.created_at;
+        a.appendChild(msg);
+        a.appendChild(meta);
+        notifList.appendChild(a);
+      });
+      notifLoaded = true;
+    } catch (err) {}
+  }
+
+  if (bellBtn && notifDropdown) {
+    bellBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const willOpen = notifDropdown.classList.contains('hidden');
+      notifDropdown.classList.toggle('hidden');
+      bellBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen && !notifLoaded) loadNotifications();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (bellWrap && !bellWrap.contains(e.target)) {
+        notifDropdown.classList.add('hidden');
+        bellBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  if (markAllBtn) {
+    markAllBtn.addEventListener('click', async function () {
+      const metaCsrf = document.querySelector('meta[name="csrf-token"]');
+      const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+      if (metaCsrf) headers['X-CSRFToken'] = metaCsrf.getAttribute('content');
+      const res = await fetch('/notifications/read-all', { method: 'POST', headers });
+      if (res.ok) {
+        const badge = document.getElementById('notif-unread-badge');
+        if (badge) badge.remove();
+        document.querySelectorAll('#notif-list .notif-item.is-unread').forEach(el => el.classList.remove('is-unread'));
+      }
+    });
+  }
 });
 </script>

@@ -86,6 +86,70 @@
     </div>
   </section>
 
+  {% if logged_in %}
+  <!-- ══ DEFERRED FOLLOWING STRIP ══ -->
+  <section id="home-following-section" class="hidden home-following-strip">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h2 class="text-xl font-headline font-bold tracking-tight" style="color:var(--color-on-surface)">From Authors You Follow</h2>
+      <a href="{{ url_for('all_posts', feed='following') }}" class="text-xs font-bold inline-flex items-center gap-1" style="color:var(--color-accent-ink)">
+        <span>See all</span>
+        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      </a>
+    </div>
+    <div id="home-following-grid" class="home-following-grid"></div>
+  </section>
+  <script>
+  window.addEventListener('load', function () {
+    const loadFollowing = async () => {
+      try {
+        const res = await fetch('/api/following-feed');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.items || !data.items.length) return;
+        const section = document.getElementById('home-following-section');
+        const grid = document.getElementById('home-following-grid');
+        if (!section || !grid) return;
+        grid.innerHTML = '';
+        data.items.forEach((item) => {
+          const card = document.createElement('a');
+          card.href = '/post/' + item.slug;
+          card.className = 'home-following-card';
+
+          const meta = document.createElement('div');
+          meta.className = 'flex items-center justify-between gap-2 text-xs font-bold';
+          meta.style.color = 'var(--color-on-surface-variant)';
+
+          const author = document.createElement('span');
+          author.className = 'font-mono';
+          author.style.color = 'var(--color-accent-ink)';
+          author.textContent = '@' + item.author_username;
+
+          const rt = document.createElement('span');
+          rt.textContent = item.read_time + ' min read';
+          meta.appendChild(author);
+          meta.appendChild(rt);
+
+          const title = document.createElement('h3');
+          title.className = 'font-headline font-bold text-sm line-clamp-2';
+          title.style.color = 'var(--color-on-surface)';
+          title.textContent = item.title;
+
+          card.appendChild(meta);
+          card.appendChild(title);
+          grid.appendChild(card);
+        });
+        section.classList.remove('hidden');
+      } catch (err) {}
+    };
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadFollowing, { timeout: 1200 });
+    } else {
+      setTimeout(loadFollowing, 150);
+    }
+  });
+  </script>
+  {% endif %}
+
   <!-- ══ RECENT POSTS (Bento Grid) ══ -->
 
   <section id="recent-posts" class="dispatches-section py-24">

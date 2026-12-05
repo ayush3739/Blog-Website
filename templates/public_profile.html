@@ -67,11 +67,11 @@
         <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Community Posts</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ community_pagination.total }}</span>
       </div>
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center cursor-pointer" onclick="showPublicTab('network')">
         <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Followers</span>
         <span id="public-follower-count" class="font-headline text-xl font-bold text-[#F5A500]">{{ follower_count }}</span>
       </div>
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center cursor-pointer" onclick="showPublicTab('network')">
         <span class="profile-stat-label text-xs uppercase tracking-widest font-bold">Following</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ following_count }}</span>
       </div>
@@ -88,6 +88,10 @@
       <button type="button" id="pub-tab-btn-community" onclick="showPublicTab('community')"
               class="{% if active_tab == 'community' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline bg-transparent border-0 cursor-pointer">
         Community Posts ({{ community_pagination.total }})
+      </button>
+      <button type="button" id="pub-tab-btn-network" onclick="showPublicTab('network')"
+              class="{% if active_tab == 'network' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 font-bold whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline bg-transparent border-0 cursor-pointer">
+        Network
       </button>
     </div>
 
@@ -168,11 +172,42 @@
       </div>
       {% endif %}
     </div>
+
+    <div id="pub-tab-network" class="grid grid-cols-1 md:grid-cols-2 gap-6" {% if active_tab != 'network' %}style="display:none;"{% endif %}>
+      <div class="p-5 rounded-2xl border space-y-4" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
+        <h3 class="font-headline font-bold text-base" style="color:var(--color-on-surface)">Followers ({{ follower_count }})</h3>
+        {% for u in followers_users %}
+        <a href="{{ url_for('public_profile', username=u.username) }}" class="flex items-center gap-3 min-w-0 group">
+          <img src="{{ u.email | gravatar }}" alt="@{{ u.username }}" class="community-avatar">
+          <div class="min-w-0">
+            <p class="font-mono text-xs font-bold truncate group-hover:text-[#F5A500]" style="color:var(--color-on-surface)">@{{ u.username }}</p>
+            <p class="text-xs truncate" style="color:var(--color-on-surface-variant)">{{ u.name }}</p>
+          </div>
+        </a>
+        {% else %}
+        <p class="text-xs" style="color:var(--color-on-surface-variant)">No followers yet.</p>
+        {% endfor %}
+      </div>
+      <div class="p-5 rounded-2xl border space-y-4" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
+        <h3 class="font-headline font-bold text-base" style="color:var(--color-on-surface)">Following ({{ following_count }})</h3>
+        {% for u in following_users %}
+        <a href="{{ url_for('public_profile', username=u.username) }}" class="flex items-center gap-3 min-w-0 group">
+          <img src="{{ u.email | gravatar }}" alt="@{{ u.username }}" class="community-avatar">
+          <div class="min-w-0">
+            <p class="font-mono text-xs font-bold truncate group-hover:text-[#F5A500]" style="color:var(--color-on-surface)">@{{ u.username }}</p>
+            <p class="text-xs truncate" style="color:var(--color-on-surface-variant)">{{ u.name }}</p>
+          </div>
+        </a>
+        {% else %}
+        <p class="text-xs" style="color:var(--color-on-surface-variant)">Not following anyone yet.</p>
+        {% endfor %}
+      </div>
+    </div>
   </section>
 </main>
 <script>
 function showPublicTab(tab) {
-  ['posts', 'community'].forEach((t) => {
+  ['posts', 'community', 'network'].forEach((t) => {
     const panel = document.getElementById('pub-tab-' + t);
     const btn = document.getElementById('pub-tab-btn-' + t);
     if (panel) panel.style.display = tab === t ? '' : 'none';

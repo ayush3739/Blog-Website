@@ -335,3 +335,36 @@ def _format_inline_segment(segment: str) -> str:
     return escaped
 
 
+def create_notification(db, Notification, *, user_id: int, actor_id: int | None, kind: str, message: str, link_url: str) -> None:
+    """Queue a notification for a user unless they are the actor themselves."""
+    if not user_id or (actor_id is not None and user_id == actor_id):
+        return
+    db.session.add(
+        Notification(
+            user_id=user_id,
+            actor_id=actor_id,
+            kind=kind,
+            message=message[:240],
+            link_url=link_url[:300],
+        )
+    )
+
+
+def notify_followers_of_post(db, UserFollow, Notification, *, author, post) -> None:
+    """Notify all followers of `author` when a new blog post is published."""
+    follower_ids = db.session.execute(
+        db.select(UserFollow.follower_id).where(UserFollow.following_id == author.id)
+    ).scalars().all()
+    for fid in follower_ids:
+        create_notification(
+            db,
+            Notification,
+            user_id=fid,
+            actor_id=author.id,
+            kind="new_post",
+            message=f"@{author.username} published: {post.title}",
+            link_url=f"/post/{post.slug}",
+        )
+
+
+

@@ -59,11 +59,11 @@
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Comments</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ user.comments | length }}</span>
       </div>
-      <div class="flex flex-col items-start">
+      <div class="flex flex-col items-start cursor-pointer" onclick="showTab('network')">
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Followers</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ follower_count }}</span>
       </div>
-      <div class="flex flex-col items-start">
+      <div class="flex flex-col items-start cursor-pointer" onclick="showTab('network')">
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Following</span>
         <span class="font-headline text-xl font-bold text-[#F5A500]">{{ following_count }}</span>
       </div>
@@ -109,6 +109,12 @@
       </button>
       <button id="tab-community" class="{% if active_tab == 'community' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('community')">
         Community ({{ community_pagination.total }})
+      </button>
+      <button id="tab-following" class="{% if active_tab == 'following' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('following')">
+        Following Feed ({{ following_posts | length }})
+      </button>
+      <button id="tab-network" class="{% if active_tab == 'network' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('network')">
+        Network
       </button>
       <button id="tab-analytics" class="{% if active_tab == 'analytics' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('analytics')">
         Analytics
@@ -267,6 +273,80 @@
         {% endif %}
       </div>
       {% endif %}
+    </div>
+
+    <!-- Following Feed List -->
+    <div id="tab-content-following" class="flex flex-col gap-4" {% if active_tab != 'following' %}style="display:none;"{% endif %}>
+      {% for fpost in following_posts %}
+      <a href="{{ url_for('show_post', slug=fpost.slug) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
+        <div class="flex-1 min-w-0 flex flex-col justify-center">
+          <div class="community-meta-row mb-2">
+            <span class="font-mono text-xs font-bold" style="color:var(--color-accent-ink)">@{{ fpost.author.username }}</span>
+            {% if fpost.category %}
+              <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ fpost.category.name }}</span>
+            {% endif %}
+            <span class="profile-post-meta text-[0.65rem] font-bold uppercase tracking-wider">{{ fpost.date }}</span>
+          </div>
+          <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">
+            {{ fpost.title }}
+          </h3>
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ fpost.subtitle }}</p>
+        </div>
+        <span class="material-symbols-outlined text-[#F5A500] opacity-70 group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
+      </a>
+      {% else %}
+      <div class="text-center py-12">
+        <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">group</span>
+        <p class="text-[#5c5b5b] dark:text-[#aaabad]">Follow authors in the Community or on their profile to see their latest posts here.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Network (Followers & Following Lists) -->
+    <div id="tab-content-network" class="grid grid-cols-1 md:grid-cols-2 gap-6" {% if active_tab != 'network' %}style="display:none;"{% endif %}>
+      <div class="p-5 rounded-2xl border space-y-4" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
+        <h3 class="font-headline font-bold text-base" style="color:var(--color-on-surface)">Followers ({{ follower_count }})</h3>
+        {% for u in followers_users %}
+        <div class="flex items-center justify-between gap-3">
+          <a href="{{ url_for('public_profile', username=u.username) }}" class="flex items-center gap-3 min-w-0 group">
+            <img src="{{ u.email | gravatar }}" alt="@{{ u.username }}" class="community-avatar">
+            <div class="min-w-0">
+              <p class="font-mono text-xs font-bold truncate group-hover:text-[#F5A500]" style="color:var(--color-on-surface)">@{{ u.username }}</p>
+              <p class="text-xs truncate" style="color:var(--color-on-surface-variant)">{{ u.name }}</p>
+            </div>
+          </a>
+          <form method="POST" action="{{ url_for('toggle_follow', username=u.username) }}" class="x-follow-form shrink-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="x-btn-follow {% if u.id in my_following_ids %}is-following{% endif %}">
+              {{ 'Following' if u.id in my_following_ids else 'Follow' }}
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-xs" style="color:var(--color-on-surface-variant)">No followers yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="p-5 rounded-2xl border space-y-4" style="border-color:var(--color-outline-variant); background-color:var(--color-surface-container-high)">
+        <h3 class="font-headline font-bold text-base" style="color:var(--color-on-surface)">Following ({{ following_count }})</h3>
+        {% for u in following_users %}
+        <div class="flex items-center justify-between gap-3">
+          <a href="{{ url_for('public_profile', username=u.username) }}" class="flex items-center gap-3 min-w-0 group">
+            <img src="{{ u.email | gravatar }}" alt="@{{ u.username }}" class="community-avatar">
+            <div class="min-w-0">
+              <p class="font-mono text-xs font-bold truncate group-hover:text-[#F5A500]" style="color:var(--color-on-surface)">@{{ u.username }}</p>
+              <p class="text-xs truncate" style="color:var(--color-on-surface-variant)">{{ u.name }}</p>
+            </div>
+          </a>
+          <form method="POST" action="{{ url_for('toggle_follow', username=u.username) }}" class="x-follow-form shrink-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="x-btn-follow is-following">Following</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-xs" style="color:var(--color-on-surface-variant)">You are not following anyone yet.</p>
+        {% endfor %}
+      </div>
     </div>
 
     <div id="tab-content-analytics" class="flex flex-col gap-4" style="display:none;">
@@ -452,7 +532,7 @@
       }
 
       function showTab(tab) {
-        const tabs = ['posts', 'bookmarks', 'comments', 'community', 'analytics'];
+        const tabs = ['posts', 'bookmarks', 'comments', 'community', 'following', 'network', 'analytics'];
         tabs.forEach((t) => {
           const panel = document.getElementById('tab-content-' + t);
           const btn = document.getElementById('tab-' + t);
@@ -471,6 +551,24 @@
           main.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
+
+      document.querySelectorAll('.x-follow-form').forEach((form) => {
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const res = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const btn = form.querySelector('button');
+          if (btn) {
+            btn.textContent = data.following ? 'Following' : 'Follow';
+            btn.classList.toggle('is-following', data.following);
+          }
+        });
+      });
     </script>
   </section>
 </main>

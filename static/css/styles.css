@@ -2454,6 +2454,94 @@ html.dark {
   text-overflow: ellipsis;
 }
 
+/* Notifications Bell & Dropdown */
+.notif-badge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
+  border-radius: 9999px;
+  background-color: #F5A500;
+  color: #392700;
+  font-size: 0.62rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.notif-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.65rem);
+  width: 20rem;
+  max-width: 90vw;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  z-index: 60;
+  overflow: hidden;
+}
+
+.notif-item {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-outline-variant);
+  transition: background-color 0.15s ease;
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.notif-item:hover {
+  background-color: rgba(245, 165, 0, 0.06);
+}
+
+.notif-item.is-unread {
+  background-color: rgba(245, 165, 0, 0.08);
+}
+
+/* Deferred Home Following Strip */
+.home-following-strip {
+  max-width: 80rem;
+  margin: 0 auto 3.5rem;
+  padding: 0 1.5rem;
+}
+
+.home-following-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .home-following-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.home-following-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface-container-high);
+  transition: border-color 0.15s ease;
+  min-width: 0;
+}
+
+.home-following-card:hover {
+  border-color: var(--color-accent-ink);
+}
+
 .community-reply-link {
   display: inline-flex;
   align-items: center;

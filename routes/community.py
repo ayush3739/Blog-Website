@@ -7,8 +7,8 @@ from sqlalchemy.orm import selectinload
 
 from extensions import admin_only, db, limiter
 from forms import COMMUNITY_FLAIRS, CommunityCommentForm, CommunityPostForm
-from models import BlogPost, CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost, User, UserFollow
-from utils import extract_post_slugs
+from models import BlogPost, CommunityComment, CommunityLike, CommunityPollOption, CommunityPollVote, CommunityPost, Notification, User, UserFollow
+from utils import create_notification, extract_post_slugs
 
 
 def _load_embedded_posts(community_posts) -> dict[int, list[BlogPost]]:
@@ -245,6 +245,27 @@ def register_community_routes(app) -> None:
                 text=clean_text,
             )
             db.session.add(reply)
+            db.session.flush()
+            if parent_comment:
+                create_notification(
+                    db,
+                    Notification,
+                    user_id=parent_comment.author_id,
+                    actor_id=current_user.id,
+                    kind="reply",
+                    message=f"@{current_user.username} replied to your comment on: {post.title}",
+                    link_url=f"/community/{post.id}",
+                )
+            else:
+                create_notification(
+                    db,
+                    Notification,
+                    user_id=post.author_id,
+                    actor_id=current_user.id,
+                    kind="reply",
+                    message=f"@{current_user.username} replied to: {post.title}",
+                    link_url=f"/community/{post.id}",
+                )
             db.session.commit()
             return redirect(url_for("community_thread", post_id=post.id))
 
@@ -381,6 +402,16 @@ def register_community_routes(app) -> None:
         if comment.post_id != post.id:
             abort(400)
         post.solved_comment_id = None if post.solved_comment_id == comment.id else comment.id
+        if post.solved_comment_id == comment.id:
+            create_notification(
+                db,
+                Notification,
+                user_id=comment.author_id,
+                actor_id=current_user.id,
+                kind="accepted_answer",
+                message=f"Your reply was marked as the Accepted Answer on: {post.title}",
+                link_url=f"/community/{post.id}",
+            )
         db.session.commit()
         return redirect(url_for("community_thread", post_id=post.id))
 
