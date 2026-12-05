@@ -53,11 +53,11 @@
     <div class="profile-stats-card p-4 rounded-2xl grid grid-cols-2 gap-4">
       <div class="flex flex-col items-start cursor-pointer" onclick="showTab('posts')">
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Posts</span>
-        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ user.posts | length }}</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ posts_count }}</span>
       </div>
       <div class="flex flex-col items-start cursor-pointer" onclick="showTab('comments')">
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Comments</span>
-        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ user.comments | length }}</span>
+        <span class="font-headline text-xl font-bold text-[#F5A500]">{{ comments_count }}</span>
       </div>
       <div class="flex flex-col items-start cursor-pointer" onclick="showTab('network')">
         <span class="profile-stat-label text-[10px] uppercase tracking-widest font-bold">Followers</span>
@@ -108,10 +108,10 @@
         Comments
       </button>
       <button id="tab-community" class="{% if active_tab == 'community' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('community')">
-        Community ({{ community_pagination.total }})
+        Community ({{ community_count }})
       </button>
       <button id="tab-following" class="{% if active_tab == 'following' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('following')">
-        Following Feed ({{ following_posts | length }})
+        Following Feed
       </button>
       <button id="tab-network" class="{% if active_tab == 'network' %}profile-tab-active{% else %}profile-tab{% endif %} pb-4 whitespace-nowrap uppercase tracking-widest text-[0.7rem] font-headline font-bold transition-colors" onclick="showTab('network')">
         Network
@@ -123,12 +123,12 @@
 
     <!-- Published Posts List -->
     <div id="tab-content-posts" class="flex flex-col gap-4" {% if active_tab != 'posts' %}style="display:none;"{% endif %}>
-      {% for post in user.posts %}
+      {% for post in user_posts %}
       <!-- List Item -->
       <div class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
         <div class="flex-1 min-w-0 flex flex-col justify-center">
           <div class="flex items-center gap-3 mb-1">
-            <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">{{post.category.name}}</span>
+            <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">{{ post.category.name if post.category else 'Post' }}</span>
             <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">• {{ post.date }}</span>
           </div>
           <a href="{{ url_for('show_post', slug=post.slug) }}">
@@ -153,7 +153,7 @@
       </div>
       {% endfor %}
 
-      {% if user.posts | length == 0 %}
+      {% if posts_count == 0 %}
       <div class="text-center py-12">
         <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">article</span>
         <p class="text-[#5c5b5b] dark:text-[#aaabad]">No posts yet</p>
@@ -169,62 +169,19 @@
       {% endif %}
     </div>
 
-    <!-- Bookmarked Posts List -->
-    <div id="tab-content-bookmarks" class="flex flex-col gap-4" style="display:none;">
-      {% set bookmarked_posts = user.bookmarks | map(attribute='post') | list %}
-      {% for post in bookmarked_posts %}
-      <div class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
-        <div class="flex-1 min-w-0 flex flex-col justify-center">
-          <div class="flex items-center gap-3 mb-1">
-            <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">Bookmarked</span>
-            <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">• {{ post.date }}</span>
-          </div>
-          <a href="{{ url_for('show_post', slug=post.slug) }}">
-            <h3 class="profile-post-title text-xl font-bold tracking-tight font-headline leading-tight truncate group-hover:text-[#F5A500] transition-colors">{{ post.title }}</h3>
-          </a>
-          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate">{{ post.subtitle }}</p>
-        </div>
-      </div>
-      {% endfor %}
-      {% if bookmarked_posts|length == 0 %}
-      <div class="text-center py-12">
-        <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">bookmark</span>
-        <p class="text-[#5c5b5b] dark:text-[#aaabad]">No bookmarks yet</p>
-      </div>
-      {% endif %}
+    <!-- Bookmarked Posts List (Lazy Loaded) -->
+    <div id="tab-content-bookmarks" class="flex flex-col gap-4" {% if active_tab != 'bookmarks' %}style="display:none;"{% endif %}>
+      <p class="text-sm py-8 text-center" style="color:var(--color-on-surface-variant)">Loading bookmarks...</p>
     </div>
 
-    <!-- Comments Tab Placeholder (optional) -->
-    <div id="tab-content-comments" class="flex flex-col gap-4" style="display:none;">
-      {% for comment in user.comments | sort(attribute='created_at', reverse=True) %}
-      <div class="profile-post-item group flex items-start gap-4 py-5 px-4 rounded-xl transition-all duration-300">
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="text-[0.6rem] font-black uppercase tracking-widest text-[#F5A500]">
-              On: {{ comment.parent_post.title[:40] }}{% if comment.parent_post.title|length > 40 %}…{% endif %}
-            </span>
-            <span class="profile-post-meta text-[0.6rem] font-bold uppercase tracking-widest">
-              • {{ comment.created_at.strftime('%b %d, %Y') }}
-            </span>
-          </div>
-          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ comment.text[:120] }}{% if comment.text|length > 120 %}…{% endif %}</p>
-          <a href="{{ url_for('show_post', slug=comment.parent_post.slug) }}#comments-list"
-            class="text-[10px] text-[#F5A500] font-bold uppercase tracking-widest mt-2 inline-block hover:underline">
-            View Thread →
-          </a>
-        </div>
-      </div>
-      {% else %}
-      <div class="text-center py-12">
-        <span class="material-symbols-outlined text-6xl text-[#F5A500]/30 mb-4">comment</span>
-        <p class="text-[#5c5b5b] dark:text-[#aaabad]">No comments yet</p>
-      </div>
-      {% endfor %}
+    <!-- Comments Tab (Lazy Loaded) -->
+    <div id="tab-content-comments" class="flex flex-col gap-4" {% if active_tab != 'comments' %}style="display:none;"{% endif %}>
+      <p class="text-sm py-8 text-center" style="color:var(--color-on-surface-variant)">Loading comments...</p>
     </div>
 
-    <!-- Analytics Dashboard Tab (Compact Bento Grid + Charts) -->
     <!-- Community Posts List -->
     <div id="tab-content-community" class="flex flex-col gap-4" {% if active_tab != 'community' %}style="display:none;"{% endif %}>
+      {% if community_pagination %}
       {% for cpost in community_pagination.items %}
       {% set reply_count = community_reply_counts.get(cpost.id, 0) %}
       <a href="{{ url_for('community_thread', post_id=cpost.id) }}" class="profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300">
@@ -272,6 +229,9 @@
           <a href="{{ url_for('profile', tab='community', cpage=community_pagination.next_num) }}" class="hover:text-[#F5A500]">Next</a>
         {% endif %}
       </div>
+      {% endif %}
+      {% else %}
+      <p class="text-sm py-8 text-center" style="color:var(--color-on-surface-variant)">Loading community posts...</p>
       {% endif %}
     </div>
 
@@ -349,7 +309,7 @@
       </div>
     </div>
 
-    <div id="tab-content-analytics" class="flex flex-col gap-4" style="display:none;">
+    <div id="tab-content-analytics" class="flex flex-col gap-4" {% if active_tab != 'analytics' %}style="display:none;"{% endif %}>
       <!-- Row 1: 4-Card Bento KPI Strip -->
       <div class="analytics-bento-kpi">
         <div class="profile-stats-card p-4 rounded-2xl flex flex-col justify-between gap-2">
@@ -358,8 +318,8 @@
             <span class="material-symbols-outlined text-[#F5A500] text-lg">favorite</span>
           </div>
           <div>
-            <p class="analytics-kpi-value text-[#F5A500]">{{ analytics.total_likes }}</p>
-            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_likes_per_post }} avg / post</p>
+            <p id="kpi-total-likes" class="analytics-kpi-value text-[#F5A500]">{{ analytics.total_likes if analytics else 0 }}</p>
+            <p id="kpi-avg-likes" class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_likes_per_post if analytics else 0 }} avg / post</p>
           </div>
         </div>
 
@@ -369,8 +329,8 @@
             <span class="material-symbols-outlined text-[#F5A500] text-lg">bookmark</span>
           </div>
           <div>
-            <p class="analytics-kpi-value">{{ analytics.total_bookmarks_received }}</p>
-            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_bookmarks_per_post }} avg / post</p>
+            <p id="kpi-total-bookmarks" class="analytics-kpi-value">{{ analytics.total_bookmarks_received if analytics else 0 }}</p>
+            <p id="kpi-avg-bookmarks" class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_bookmarks_per_post if analytics else 0 }} avg / post</p>
           </div>
         </div>
 
@@ -380,8 +340,8 @@
             <span class="material-symbols-outlined text-[#F5A500] text-lg">forum</span>
           </div>
           <div>
-            <p class="analytics-kpi-value">{{ analytics.total_comments_received }}</p>
-            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">Across {{ analytics.total_posts }} posts</p>
+            <p id="kpi-total-comments" class="analytics-kpi-value">{{ analytics.total_comments_received if analytics else 0 }}</p>
+            <p id="kpi-across-posts" class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">Across {{ analytics.total_posts if analytics else posts_count }} posts</p>
           </div>
         </div>
 
@@ -391,8 +351,8 @@
             <span class="material-symbols-outlined text-[#F5A500] text-lg">schedule</span>
           </div>
           <div>
-            <p class="analytics-kpi-value">{{ analytics.total_read_minutes }}m</p>
-            <p class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_read_time }}m avg read</p>
+            <p id="kpi-total-read" class="analytics-kpi-value">{{ analytics.total_read_minutes if analytics else 0 }}m</p>
+            <p id="kpi-avg-read" class="analytics-kpi-sub text-[#5c5b5b] dark:text-[#aaabad] mt-1">{{ analytics.avg_read_time if analytics else 0 }}m avg read</p>
           </div>
         </div>
       </div>
@@ -404,27 +364,19 @@
             <h3 class="analytics-card-title">Top Posts Engagement</h3>
             <span class="analytics-card-meta text-[#F5A500]">Likes • Saves • Replies</span>
           </div>
-          {% if analytics.top_posts %}
           <div class="analytics-chart-wrap">
             <canvas id="engagementChart"></canvas>
           </div>
-          {% else %}
-          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] py-10 text-center">No post engagement data yet.</p>
-          {% endif %}
         </div>
 
         <div class="profile-stats-card p-5 rounded-2xl flex flex-col gap-3 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <h3 class="analytics-card-title">Category Mix</h3>
-            <span class="analytics-card-meta text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.total_posts }} Posts</span>
+            <span id="kpi-cat-posts" class="analytics-card-meta text-[#5c5b5b] dark:text-[#aaabad]">{{ analytics.total_posts if analytics else posts_count }} Posts</span>
           </div>
-          {% if analytics.categories %}
           <div class="analytics-chart-wrap">
             <canvas id="categoryChart"></canvas>
           </div>
-          {% else %}
-          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] py-10 text-center">No categories yet.</p>
-          {% endif %}
         </div>
       </div>
 
@@ -434,51 +386,29 @@
           <h3 class="analytics-card-title">Top Performing Posts</h3>
           <span class="analytics-card-meta text-[#5c5b5b] dark:text-[#aaabad]">Top 5</span>
         </div>
-        {% if analytics.top_posts %}
-        <div class="flex flex-col gap-2">
-          {% for p in analytics.top_posts %}
-          <a href="{{ url_for('show_post', slug=p.slug) }}" class="analytics-top-post-row group">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <span class="font-headline text-lg font-black text-[#F5A500]/60 group-hover:text-[#F5A500] shrink-0">{{ '%02d' % loop.index }}</span>
-              <div class="min-w-0 flex-1">
-                <p class="profile-post-title font-headline text-sm font-bold truncate group-hover:text-[#F5A500] transition-colors">{{ p.title }}</p>
-                <span class="text-[0.6rem] font-bold uppercase tracking-widest text-[#5c5b5b] dark:text-[#aaabad]">{{ p.category }} • {{ p.date }}</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-3 text-xs font-bold shrink-0">
-              <span class="flex items-center gap-1 text-[#F5A500]" title="Likes">
-                <span class="material-symbols-outlined text-sm">favorite</span>{{ p.likes }}
-              </span>
-              <span class="flex items-center gap-1 text-[#5c5b5b] dark:text-[#aaabad]" title="Bookmarks">
-                <span class="material-symbols-outlined text-sm">bookmark</span>{{ p.bookmarks }}
-              </span>
-              <span class="flex items-center gap-1 text-[#5c5b5b] dark:text-[#aaabad]" title="Comments">
-                <span class="material-symbols-outlined text-sm">forum</span>{{ p.comments }}
-              </span>
-            </div>
-          </a>
-          {% endfor %}
+        <div id="analytics-top-posts-list" class="flex flex-col gap-2">
+          <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad]">Loading analytics...</p>
         </div>
-        {% else %}
-        <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad]">No posts published yet.</p>
-        {% endif %}
       </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
       let analyticsChartsRendered = false;
+      const loadedTabs = { posts: true };
+      const csrfTokenValue = "{{ csrf_token }}";
+      {% if active_tab != 'posts' %}loadedTabs["{{ active_tab }}"] = true;{% endif %}
 
-      function renderAnalyticsCharts() {
-        if (analyticsChartsRendered || !window.Chart) return;
+      function renderAnalyticsCharts(analyticsData) {
+        if (analyticsChartsRendered || !window.Chart || !analyticsData) return;
         analyticsChartsRendered = true;
 
         const isDark = document.documentElement.classList.contains('dark');
         const textColor = isDark ? '#aaabad' : '#5c5b5b';
         const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
 
-        const topPosts = {{ analytics.top_posts | tojson }};
-        const categories = {{ analytics.categories | tojson }};
+        const topPosts = analyticsData.top_posts || [];
+        const categories = analyticsData.categories || [];
 
         const engCanvas = document.getElementById('engagementChart');
         if (engCanvas && topPosts.length) {
@@ -531,6 +461,173 @@
         }
       }
 
+      function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      async function loadProfileTab(tab, cpage = 1) {
+        if (loadedTabs[tab] && !(tab === 'community' && cpage > 1)) return;
+        try {
+          const qs = tab === 'community' ? `?cpage=${cpage}` : '';
+          const res = await fetch(`/api/profile/tab/${tab}${qs}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          loadedTabs[tab] = true;
+
+          if (tab === 'bookmarks') {
+            const box = document.getElementById('tab-content-bookmarks');
+            box.innerHTML = '';
+            if (!data.items.length) { box.appendChild(el('p', 'text-sm py-12 text-center', 'No bookmarks yet')); return; }
+            data.items.forEach((p) => {
+              const row = el('a', 'profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300');
+              row.href = `/post/${p.slug}`;
+              const inner = el('div', 'flex-1 min-w-0 flex flex-col justify-center');
+              const meta = el('div', 'community-meta-row mb-1');
+              meta.appendChild(el('span', 'community-flair', 'Bookmarked'));
+              meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', p.date));
+              inner.appendChild(meta);
+              inner.appendChild(el('h3', 'profile-post-title text-xl font-bold font-headline truncate group-hover:text-[#F5A500]', p.title));
+              inner.appendChild(el('p', 'text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate', p.subtitle));
+              row.appendChild(inner);
+              box.appendChild(row);
+            });
+          } else if (tab === 'comments') {
+            const box = document.getElementById('tab-content-comments');
+            box.innerHTML = '';
+            if (!data.items.length) { box.appendChild(el('p', 'text-sm py-12 text-center', 'No comments yet')); return; }
+            data.items.forEach((c) => {
+              const row = el('a', 'profile-post-item group flex items-start gap-4 py-5 px-4 rounded-xl transition-all duration-300');
+              row.href = `/post/${c.post_slug}#comments-list`;
+              const inner = el('div', 'flex-1 min-w-0');
+              const meta = el('div', 'community-meta-row mb-1');
+              meta.appendChild(el('span', 'community-flair', `On: ${c.post_title}`));
+              meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', c.date));
+              inner.appendChild(meta);
+              inner.appendChild(el('p', 'text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1', c.text));
+              row.appendChild(inner);
+              box.appendChild(row);
+            });
+          } else if (tab === 'community') {
+            const box = document.getElementById('tab-content-community');
+            box.innerHTML = '';
+            if (!data.items.length) { box.appendChild(el('p', 'text-sm py-12 text-center', 'No community discussions posted yet.')); return; }
+            data.items.forEach((cp) => {
+              const row = el('a', 'profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300');
+              row.href = `/community/${cp.id}`;
+              const inner = el('div', 'flex-1 min-w-0 flex flex-col justify-center');
+              const meta = el('div', 'community-meta-row mb-2');
+              meta.appendChild(el('span', 'community-flair', cp.flair));
+              if (cp.is_pinned) meta.appendChild(el('span', 'community-badge-pinned', 'Pinned'));
+              if (cp.solved) meta.appendChild(el('span', 'community-badge-solved', 'Solved'));
+              if (cp.is_locked) meta.appendChild(el('span', 'community-badge-locked', 'Locked'));
+              meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', cp.date));
+              meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', `${cp.like_count} upvotes`));
+              meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', `${cp.reply_count} ${cp.reply_count === 1 ? 'reply' : 'replies'}`));
+              inner.appendChild(meta);
+              inner.appendChild(el('h3', 'profile-post-title text-xl font-bold font-headline truncate group-hover:text-[#F5A500]', cp.title));
+              inner.appendChild(el('p', 'text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate', cp.body));
+              row.appendChild(inner);
+              box.appendChild(row);
+            });
+            if (data.pages > 1) {
+              const pager = el('div', 'mt-6 flex justify-center items-center gap-6 text-xs font-bold');
+              if (data.has_prev) {
+                const prev = el('button', 'hover:text-[#F5A500] bg-transparent border-0 cursor-pointer', 'Previous');
+                prev.type = 'button';
+                prev.onclick = () => loadProfileTab('community', data.prev_num);
+                pager.appendChild(prev);
+              }
+              pager.appendChild(el('span', '', `Page ${data.page} of ${data.pages}`));
+              if (data.has_next) {
+                const next = el('button', 'hover:text-[#F5A500] bg-transparent border-0 cursor-pointer', 'Next');
+                next.type = 'button';
+                next.onclick = () => loadProfileTab('community', data.next_num);
+                pager.appendChild(next);
+              }
+              box.appendChild(pager);
+            }
+          } else if (tab === 'following') {
+            const box = document.getElementById('tab-content-following');
+            box.innerHTML = '';
+            if (!data.items.length) { box.appendChild(el('p', 'text-sm py-12 text-center', 'Follow authors in Community or on their profile to see their latest posts here.')); return; }
+            data.items.forEach((fp) => {
+              const row = el('a', 'profile-post-item group flex items-center gap-6 py-5 px-4 rounded-xl transition-all duration-300');
+              row.href = `/post/${fp.slug}`;
+              const inner = el('div', 'flex-1 min-w-0 flex flex-col justify-center');
+              const meta = el('div', 'community-meta-row mb-2');
+              meta.appendChild(el('span', 'font-mono text-xs font-bold community-flair', `@${fp.author_username}`));
+              if (fp.category) meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', fp.category));
+              meta.appendChild(el('span', 'profile-post-meta text-xs font-bold', fp.date));
+              inner.appendChild(meta);
+              inner.appendChild(el('h3', 'profile-post-title text-xl font-bold font-headline truncate group-hover:text-[#F5A500]', fp.title));
+              inner.appendChild(el('p', 'text-sm text-[#5c5b5b] dark:text-[#aaabad] mt-1 truncate', fp.subtitle));
+              row.appendChild(inner);
+              box.appendChild(row);
+            });
+          } else if (tab === 'network') {
+            const box = document.getElementById('tab-content-network');
+            box.innerHTML = '';
+            const makeCol = (title, list) => {
+              const col = el('div', 'p-5 rounded-2xl border space-y-4');
+              col.style.borderColor = 'var(--color-outline-variant)';
+              col.style.backgroundColor = 'var(--color-surface-container-high)';
+              col.appendChild(el('h3', 'font-headline font-bold text-base', `${title} (${list.length})`));
+              if (!list.length) { col.appendChild(el('p', 'text-xs', `No ${title.toLowerCase()} yet.`)); return col; }
+              list.forEach((u) => {
+                const row = el('div', 'flex items-center justify-between gap-3');
+                const link = el('a', 'font-mono text-xs font-bold hover:text-[#F5A500] truncate', `@${u.username}`);
+                link.href = `/${u.username}`;
+                const btn = el('button', `x-btn-follow ${u.is_following ? 'is-following' : ''}`, u.is_following ? 'Following' : 'Follow');
+                btn.type = 'button';
+                btn.onclick = async () => {
+                  const fd = new FormData();
+                  fd.append('csrf_token', csrfTokenValue);
+                  const r = await fetch(`/follow/${u.username}`, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                  if (r.ok) {
+                    const resJson = await r.json();
+                    btn.textContent = resJson.following ? 'Following' : 'Follow';
+                    btn.classList.toggle('is-following', resJson.following);
+                  }
+                };
+                row.appendChild(link);
+                row.appendChild(btn);
+                col.appendChild(row);
+              });
+              return col;
+            };
+            box.appendChild(makeCol('Followers', data.followers));
+            box.appendChild(makeCol('Following', data.following));
+          } else if (tab === 'analytics') {
+            document.getElementById('kpi-total-likes').textContent = data.total_likes;
+            document.getElementById('kpi-avg-likes').textContent = `${data.avg_likes_per_post} avg / post`;
+            document.getElementById('kpi-total-bookmarks').textContent = data.total_bookmarks_received;
+            document.getElementById('kpi-avg-bookmarks').textContent = `${data.avg_bookmarks_per_post} avg / post`;
+            document.getElementById('kpi-total-comments').textContent = data.total_comments_received;
+            document.getElementById('kpi-across-posts').textContent = `Across ${data.total_posts} posts`;
+            document.getElementById('kpi-total-read').textContent = `${data.total_read_minutes}m`;
+            document.getElementById('kpi-avg-read').textContent = `${data.avg_read_time}m avg read`;
+            document.getElementById('kpi-cat-posts').textContent = `${data.total_posts} Posts`;
+            const topList = document.getElementById('analytics-top-posts-list');
+            topList.innerHTML = '';
+            if (!data.top_posts.length) {
+              topList.appendChild(el('p', 'text-sm text-[#5c5b5b] dark:text-[#aaabad]', 'No posts published yet.'));
+            } else {
+              data.top_posts.forEach((p, idx) => {
+                const a = el('a', 'analytics-top-post-row group');
+                a.href = `/post/${p.slug}`;
+                a.appendChild(el('span', 'font-headline text-sm font-bold truncate flex-1', `${idx + 1}. ${p.title}`));
+                a.appendChild(el('span', 'text-xs font-bold shrink-0 community-flair', `${p.likes} likes · ${p.comments} comments`));
+                topList.appendChild(a);
+              });
+            }
+            requestAnimationFrame(() => renderAnalyticsCharts(data));
+          }
+        } catch (err) {}
+      }
+
       function showTab(tab) {
         const tabs = ['posts', 'bookmarks', 'comments', 'community', 'following', 'network', 'analytics'];
         tabs.forEach((t) => {
@@ -542,8 +639,8 @@
             btn.classList.toggle('profile-tab', tab !== t);
           }
         });
-        if (tab === 'analytics') {
-          requestAnimationFrame(renderAnalyticsCharts);
+        if (tab !== 'posts') {
+          loadProfileTab(tab);
         }
         // Scroll to top of main content area
         const main = document.querySelector('main');

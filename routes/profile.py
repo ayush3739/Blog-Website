@@ -2,6 +2,7 @@ from flask import abort, render_template, redirect, url_for, flash, request, jso
 from flask_login import current_user, login_required
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 
 from extensions import db, limiter
 from forms import ProfileForm
@@ -190,27 +191,64 @@ def register_profile_routes(app) -> None:
     @app.route('/profile')
     @login_required
     def profile():
-        analytics = get_user_analytics(current_user.id)
         active_tab = request.args.get("tab", "posts")
         if active_tab not in {"posts", "bookmarks", "comments", "community", "following", "network", "analytics"}:
             active_tab = "posts"
         cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
-        community_pagination, community_reply_counts = _get_user_community_posts(current_user.id, cpage)
+
+        posts_count = int(
+            db.session.execute(
+                db.select(func.count(BlogPost.id)).where(BlogPost.author_id == current_user.id)
+            ).scalar_one() or 0
+        )
+        comments_count = int(
+            db.session.execute(
+                db.select(func.count(Comments.id)).where(Comments.author_id == current_user.id)
+            ).scalar_one() or 0
+        )
+        community_count = int(
+            db.session.execute(
+                db.select(func.count(CommunityPost.id)).where(CommunityPost.author_id == current_user.id)
+            ).scalar_one() or 0
+        )
         follower_count, following_count = _get_follow_stats(current_user.id)
-        followers_users, following_users = _get_follow_lists(current_user.id)
-        following_ids = [u.id for u in following_users]
+
+        user_posts = db.session.execute(
+            db.select(BlogPost)
+            .options(selectinload(BlogPost.category))
+            .where(BlogPost.author_id == current_user.id)
+            .order_by(BlogPost.id.desc())
+        ).scalars().all()
+
+        analytics = get_user_analytics(current_user.id) if active_tab == "analytics" else None
+        community_pagination = None
+        community_reply_counts = {}
+        if active_tab == "community":
+            community_pagination, community_reply_counts = _get_user_community_posts(current_user.id, cpage)
+
+        followers_users, following_users = ([], [])
+        my_following_ids: set[int] = set()
         following_posts = []
-        if following_ids:
-            following_posts = db.session.execute(
-                db.select(BlogPost)
-                .where(BlogPost.author_id.in_(following_ids))
-                .order_by(BlogPost.id.desc())
-                .limit(20)
-            ).scalars().all()
+        if active_tab in {"network", "following"}:
+            followers_users, following_users = _get_follow_lists(current_user.id)
+            my_following_ids = {u.id for u in following_users}
+            if active_tab == "following" and my_following_ids:
+                following_posts = db.session.execute(
+                    db.select(BlogPost)
+                    .options(selectinload(BlogPost.author), selectinload(BlogPost.category))
+                    .where(BlogPost.author_id.in_(my_following_ids))
+                    .order_by(BlogPost.id.desc())
+                    .limit(20)
+                ).scalars().all()
+
         return render_template(
             'profile.html',
             logged_in=current_user.is_authenticated,
             user=current_user,
+            user_posts=user_posts,
+            posts_count=posts_count,
+            comments_count=comments_count,
+            community_count=community_count,
             analytics=analytics,
             community_pagination=community_pagination,
             community_reply_counts=community_reply_counts,
@@ -220,9 +258,124 @@ def register_profile_routes(app) -> None:
             followers_users=followers_users,
             following_users=following_users,
             following_posts=following_posts,
-            my_following_ids=set(following_ids),
+            my_following_ids=my_following_ids,
             csrf_token=generate_csrf(),
         )
+
+    @app.route('/api/profile/tab/<string:tab_name>')
+    @login_required
+    def api_profile_tab(tab_name):
+        if tab_name == "bookmarks":
+            rows = db.session.execute(
+                db.select(BlogPost)
+                .join(BookMark, BookMark.post_id == BlogPost.id)
+                .where(BookMark.user_id == current_user.id)
+                .order_by(BlogPost.id.desc())
+            ).scalars().all()
+            return jsonify({
+                "items": [
+                    {"title": p.title, "subtitle": p.subtitle, "slug": p.slug, "date": p.date}
+                    for p in rows
+                ]
+            })
+
+        if tab_name == "comments":
+            rows = db.session.execute(
+                db.select(Comments)
+                .options(selectinload(Comments.parent_post))
+                .where(Comments.author_id == current_user.id)
+                .order_by(Comments.created_at.desc())
+                .limit(30)
+            ).scalars().all()
+            return jsonify({
+                "items": [
+                    {
+                        "post_title": c.parent_post.title if c.parent_post else "",
+                        "post_slug": c.parent_post.slug if c.parent_post else "",
+                        "text": c.text,
+                        "date": c.created_at.strftime("%b %d, %Y"),
+                    }
+                    for c in rows
+                ]
+            })
+
+        if tab_name == "community":
+            cpage = max(1, request.args.get("cpage", 1, type=int) or 1)
+            pagination, reply_counts = _get_user_community_posts(current_user.id, cpage)
+            return jsonify({
+                "page": pagination.page,
+                "pages": pagination.pages,
+                "has_prev": pagination.has_prev,
+                "has_next": pagination.has_next,
+                "prev_num": pagination.prev_num,
+                "next_num": pagination.next_num,
+                "items": [
+                    {
+                        "id": cp.id,
+                        "title": cp.title,
+                        "body": cp.body,
+                        "flair": cp.flair,
+                        "is_pinned": cp.is_pinned,
+                        "is_locked": cp.is_locked,
+                        "solved": bool(cp.solved_comment_id),
+                        "like_count": cp.like_count,
+                        "reply_count": reply_counts.get(cp.id, 0),
+                        "date": cp.created_at.strftime("%b %d, %Y"),
+                    }
+                    for cp in pagination.items
+                ],
+            })
+
+        if tab_name == "following":
+            following_ids = db.session.execute(
+                db.select(UserFollow.following_id).where(UserFollow.follower_id == current_user.id)
+            ).scalars().all()
+            if not following_ids:
+                return jsonify({"items": []})
+            rows = db.session.execute(
+                db.select(BlogPost)
+                .options(selectinload(BlogPost.author), selectinload(BlogPost.category))
+                .where(BlogPost.author_id.in_(following_ids))
+                .order_by(BlogPost.id.desc())
+                .limit(20)
+            ).scalars().all()
+            return jsonify({
+                "items": [
+                    {
+                        "title": p.title,
+                        "subtitle": p.subtitle,
+                        "slug": p.slug,
+                        "date": p.date,
+                        "author_username": p.author.username,
+                        "category": p.category.name if p.category else "",
+                    }
+                    for p in rows
+                ]
+            })
+
+        if tab_name == "network":
+            followers_users, following_users = _get_follow_lists(current_user.id)
+            following_set = {u.id for u in following_users}
+            return jsonify({
+                "followers": [
+                    {
+                        "id": u.id,
+                        "username": u.username,
+                        "name": u.name,
+                        "is_following": u.id in following_set,
+                    }
+                    for u in followers_users
+                ],
+                "following": [
+                    {"id": u.id, "username": u.username, "name": u.name, "is_following": True}
+                    for u in following_users
+                ],
+            })
+
+        if tab_name == "analytics":
+            return jsonify(get_user_analytics(current_user.id))
+
+        abort(404)
 
     @app.route('/edit-profile', methods=["GET", "POST"])
     @login_required
