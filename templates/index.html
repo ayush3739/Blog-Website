@@ -135,27 +135,62 @@
           card.href = '/post/' + item.slug;
           card.className = 'home-following-card';
 
-          const meta = document.createElement('div');
-          meta.className = 'flex items-center justify-between gap-2 text-xs font-bold';
-          meta.style.color = 'var(--color-on-surface-variant)';
+          const top = document.createElement('div');
+          const headerRow = document.createElement('div');
+          headerRow.className = 'flex items-center justify-between gap-2 mb-3';
 
-          const author = document.createElement('span');
-          author.className = 'font-mono';
-          author.style.color = 'var(--color-accent-ink)';
-          author.textContent = '@' + item.author_username;
+          const badge = document.createElement('span');
+          badge.className = 'home-following-badge';
+          badge.textContent = '@' + item.author_username;
+          headerRow.appendChild(badge);
 
-          const rt = document.createElement('span');
-          rt.textContent = item.read_time + ' min read';
-          meta.appendChild(author);
-          meta.appendChild(rt);
+          if (item.category) {
+            const cat = document.createElement('span');
+            cat.className = 'text-[0.65rem] font-bold';
+            cat.style.color = 'var(--color-on-surface-variant)';
+            cat.textContent = item.category;
+            headerRow.appendChild(cat);
+          }
+          top.appendChild(headerRow);
 
           const title = document.createElement('h3');
-          title.className = 'font-headline font-bold text-sm line-clamp-2';
+          title.className = 'home-following-title font-headline font-bold text-lg leading-snug mb-2 transition-colors';
           title.style.color = 'var(--color-on-surface)';
           title.textContent = item.title;
+          top.appendChild(title);
 
-          card.appendChild(meta);
-          card.appendChild(title);
+          if (item.subtitle) {
+            const sub = document.createElement('p');
+            sub.className = 'text-sm line-clamp-2';
+            sub.style.color = 'var(--color-on-surface-variant)';
+            sub.textContent = item.subtitle;
+            top.appendChild(sub);
+          }
+
+          const footer = document.createElement('div');
+          footer.className = 'flex items-center justify-between gap-3 pt-3 mt-2 border-t text-[0.7rem] font-bold';
+          footer.style.borderColor = 'var(--color-outline-variant)';
+          footer.style.color = 'var(--color-on-surface-variant)';
+
+          const metaWrap = document.createElement('div');
+          metaWrap.className = 'flex items-center gap-3';
+          const dateSpan = document.createElement('span');
+          dateSpan.textContent = item.date;
+          const readSpan = document.createElement('span');
+          readSpan.textContent = `${item.read_time} min read`;
+          metaWrap.appendChild(dateSpan);
+          metaWrap.appendChild(readSpan);
+
+          const arrow = document.createElement('span');
+          arrow.className = 'material-symbols-outlined text-base';
+          arrow.style.color = 'var(--color-accent-ink)';
+          arrow.textContent = 'north_east';
+
+          footer.appendChild(metaWrap);
+          footer.appendChild(arrow);
+
+          card.appendChild(top);
+          card.appendChild(footer);
           grid.appendChild(card);
         });
         section.classList.remove('hidden');

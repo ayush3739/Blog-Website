@@ -425,6 +425,7 @@ def register_post_routes(app) -> None:
             "items": [
                 {
                     "title": p.title,
+                    "subtitle": p.subtitle or "",
                     "slug": p.slug,
                     "author_username": p.author.username,
                     "category": p.category.name if p.category else "",
