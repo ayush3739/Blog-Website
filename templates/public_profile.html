@@ -46,12 +46,12 @@
       <form method="POST" action="{{ url_for('toggle_follow', username=profile_user.username) }}" id="public-follow-form" class="w-full pt-2">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button type="submit" id="public-follow-btn"
-                class="w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer {% if is_following %}border border-[#F5A500] text-[#F5A500] bg-transparent{% else %}bg-[#F5A500] text-[#392700]{% endif %}">
+                class="x-btn-follow x-btn-follow-lg {% if is_following %}is-following{% endif %}">
           {{ 'Following' if is_following else 'Follow' }}
         </button>
       </form>
       {% elif not logged_in %}
-      <a href="{{ url_for('login') }}" class="w-full text-center py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest bg-[#F5A500] text-[#392700] block">
+      <a href="{{ url_for('login') }}" class="x-btn-follow x-btn-follow-lg text-center mt-2">
         Follow
       </a>
       {% endif %}
@@ -236,9 +236,7 @@ if (followForm) {
       if (countEl) countEl.textContent = data.follower_count;
       if (btn) {
         btn.textContent = data.following ? 'Following' : 'Follow';
-        btn.className = data.following
-          ? 'w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer border border-[#F5A500] text-[#F5A500] bg-transparent'
-          : 'w-full py-2.5 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer bg-[#F5A500] text-[#392700]';
+        btn.classList.toggle('is-following', data.following);
       }
     } catch (err) {
       followForm.submit();

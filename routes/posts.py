@@ -5,6 +5,7 @@ import time
 import bleach
 from flask import abort, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import current_user, login_required
+from flask_wtf.csrf import generate_csrf
 from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
 
@@ -194,9 +195,20 @@ def register_post_routes(app) -> None:
 
             user_liked = existing_like is not None
             user_marked = existing_bookmark is not None
+            is_following_author = (
+                current_user.id != requested_post.author_id
+                and db.session.execute(
+                    db.select(UserFollow.id).where(
+                        UserFollow.follower_id == current_user.id,
+                        UserFollow.following_id == requested_post.author_id,
+                    )
+                ).scalar_one_or_none()
+                is not None
+            )
         else:
             user_liked = False
             user_marked = False
+            is_following_author = False
 
         page = request.args.get('page', 1, type=int)
         comments_pagination = db.paginate(
@@ -279,6 +291,8 @@ def register_post_routes(app) -> None:
             logged_in=current_user.is_authenticated,
             user_liked=user_liked,
             user_marked=user_marked,
+            is_following_author=is_following_author,
+            csrf_token=generate_csrf(),
             series_posts=series_posts,
             prev_part=prev_part,
             next_part=next_part,
@@ -393,12 +407,12 @@ def register_post_routes(app) -> None:
     def api_following_feed():
         """Return latest 3 posts from authors the current user follows (deferred client fetch)."""
         if not current_user.is_authenticated:
-            return jsonify({"items": []})
+            return jsonify({"items": [], "has_following": False})
         following_ids = db.session.execute(
             db.select(UserFollow.following_id).where(UserFollow.follower_id == current_user.id)
         ).scalars().all()
         if not following_ids:
-            return jsonify({"items": []})
+            return jsonify({"items": [], "has_following": False})
         posts = db.session.execute(
             db.select(BlogPost)
             .options(selectinload(BlogPost.author), selectinload(BlogPost.category))
@@ -407,6 +421,7 @@ def register_post_routes(app) -> None:
             .limit(3)
         ).scalars().all()
         return jsonify({
+            "has_following": True,
             "items": [
                 {
                     "title": p.title,
@@ -417,5 +432,5 @@ def register_post_routes(app) -> None:
                     "date": p.date,
                 }
                 for p in posts
-            ]
+            ],
         })

@@ -252,6 +252,43 @@
         <p class="text-sm text-[#5c5b5b] dark:text-[#aaabad] font-serif leading-relaxed">
           {% if post.author.bio %}{{ post.author.bio }}{% else %}This author prefers to keep an air of mystery about them.{% endif %}
         </p>
+
+        {% if logged_in and current_user.id != post.author_id %}
+        <form method="POST" action="{{ url_for('toggle_follow', username=post.author.username) }}" id="post-author-follow-form" class="mt-5">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" id="post-author-follow-btn" class="x-btn-follow x-btn-follow-lg {% if is_following_author %}is-following{% endif %}">
+            {{ 'Following' if is_following_author else 'Follow Author' }}
+          </button>
+        </form>
+        <script>
+        (function () {
+          const form = document.getElementById('post-author-follow-form');
+          if (!form) return;
+          form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            try {
+              const res = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+              });
+              if (res.status === 401) { window.location.href = "{{ url_for('login') }}"; return; }
+              if (!res.ok) return;
+              const data = await res.json();
+              const btn = document.getElementById('post-author-follow-btn');
+              if (btn) {
+                btn.textContent = data.following ? 'Following' : 'Follow Author';
+                btn.classList.toggle('is-following', data.following);
+              }
+            } catch (err) {
+              form.submit();
+            }
+          });
+        })();
+        </script>
+        {% elif not logged_in %}
+        <a href="{{ url_for('login') }}" class="x-btn-follow x-btn-follow-lg mt-5">Follow Author</a>
+        {% endif %}
       </div>
     </aside>
 

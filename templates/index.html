@@ -105,11 +105,31 @@
         const res = await fetch('/api/following-feed');
         if (!res.ok) return;
         const data = await res.json();
-        if (!data.items || !data.items.length) return;
         const section = document.getElementById('home-following-section');
         const grid = document.getElementById('home-following-grid');
         if (!section || !grid) return;
         grid.innerHTML = '';
+        if (!data.items || !data.items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'home-following-empty';
+          const msg = document.createElement('span');
+          msg.className = 'text-xs font-semibold';
+          msg.style.color = 'var(--color-on-surface-variant)';
+          msg.textContent = data.has_following
+            ? 'No recent dispatches from authors you follow yet.'
+            : 'Follow authors in Community or on their profile to see their latest posts here.';
+          const cta = document.createElement('a');
+          cta.href = '{{ url_for("community_feed") }}';
+          cta.className = 'text-xs font-extrabold';
+          cta.style.color = 'var(--color-accent-ink)';
+          cta.textContent = 'Discover Authors →';
+          empty.appendChild(msg);
+          empty.appendChild(cta);
+          grid.style.display = 'block';
+          grid.appendChild(empty);
+          section.classList.remove('hidden');
+          return;
+        }
         data.items.forEach((item) => {
           const card = document.createElement('a');
           card.href = '/post/' + item.slug;

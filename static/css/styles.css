@@ -2235,6 +2235,13 @@ html.dark {
   border-color: var(--color-accent-ink);
 }
 
+.x-btn-follow-lg {
+  width: 100%;
+  padding: 0.62rem 1.25rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
 .x-input-clean {
   width: 100%;
   background: transparent;
@@ -2509,8 +2516,20 @@ html.dark {
 /* Deferred Home Following Strip */
 .home-following-strip {
   max-width: 80rem;
-  margin: 0 auto 3.5rem;
-  padding: 0 1.5rem;
+  margin: 2.5rem auto 1rem;
+  padding: 0 2rem;
+}
+
+.home-following-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 0.85rem;
+  border: 1px dashed var(--color-outline-variant);
+  background-color: var(--color-surface-container-high);
 }
 
 .home-following-grid {
