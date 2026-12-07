@@ -107,7 +107,7 @@ def register_post_routes(app) -> None:
         )
 
     @app.route('/all-posts')
-    @limiter.limit("10 per minute", methods=["GET", "POST"])
+    @limiter.limit("15 per minute", methods=["GET", "POST"])
     def all_posts():
         page = request.args.get('page', 1, type=int)
         q = request.args.get('q', '', type=str)
