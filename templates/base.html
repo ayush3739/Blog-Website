@@ -11,7 +11,7 @@
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="{% block og_type %}website{% endblock %}"/>
-<meta property="og:url" content="{% block og_url %}https://blogpy.vercel.app/{% endblock %}"/>
+<meta property="og:url" content="{% block og_url %}https://blogpy.vercel.app{{ request.path }}{% endblock %}"/>
 <meta property="og:title" content="{% block og_title %}BlogPy | The Editorial Agency{% endblock %}"/>
 <meta property="og:description" content="{% block og_description %}BlogPy is an honest tech blog featuring in-depth articles about code, design, and web development.{% endblock %}"/>
 <meta property="og:image" content="{% block og_image %}https://blogpy.vercel.app/static/assets/og-image.png{% endblock %}"/>
@@ -19,17 +19,19 @@
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image"/>
-<meta property="twitter:url" content="{% block twitter_url %}https://blogpy.vercel.app/{% endblock %}"/>
+<meta property="twitter:url" content="{% block twitter_url %}https://blogpy.vercel.app{{ request.path }}{% endblock %}"/>
 <meta property="twitter:title" content="{% block twitter_title %}BlogPy | The Editorial Agency{% endblock %}"/>
 <meta property="twitter:description" content="{% block twitter_description %}BlogPy is an honest tech blog featuring in-depth articles about code, design, and web development.{% endblock %}"/>
 <meta property="twitter:image" content="{% block twitter_image %}https://blogpy.vercel.app/static/assets/og-image.png{% endblock %}"/>
 
 <!-- Canonical URL -->
-<link rel="canonical" href="{% block canonical %}https://blogpy.vercel.app/{% endblock %}"/>
+<link rel="canonical" href="{% block canonical %}https://blogpy.vercel.app{{ request.path }}{% endblock %}"/>
 
 <!-- Additional SEO -->
+<link rel="alternate" type="application/rss+xml" title="BlogPy RSS Feed" href="https://blogpy.vercel.app/feed.xml"/>
 <link rel="alternate" hreflang="en" href="https://blogpy.vercel.app/"/>
 <meta name="language" content="English"/>
+{% block extra_meta %}{% endblock %}
 
 <title>{% block title %}BlogPy | The Editorial Agency{% endblock %}</title>
 <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/favicon.ico') }}">

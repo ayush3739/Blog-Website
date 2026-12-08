@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 
 {% block title %}{{ profile_user.name }} (@{{ profile_user.username }}) | BlogPy{% endblock %}
+{% block meta_description %}{{ profile_user.bio or (profile_user.name ~ ' on BlogPy — ' ~ post_count ~ ' published articles.') }}{% endblock %}
+{% block og_title %}{{ profile_user.name }} (@{{ profile_user.username }}) | BlogPy{% endblock %}
+{% block og_description %}{{ profile_user.bio or (profile_user.name ~ ' on BlogPy — ' ~ post_count ~ ' published articles.') }}{% endblock %}
 
 {% block body_class %}bg-[#FFFFFF] dark:bg-[#0c0e10] text-[#1E293B] dark:text-[#f6f6f8] font-body selection:bg-primary selection:text-white dark:selection:text-black min-h-screen{% endblock %}
 

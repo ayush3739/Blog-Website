@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 
 {% block title %}{{ post.title }} | BlogPy Community{% endblock %}
+{% block meta_description %}{{ post.body[:155] | replace('\n', ' ') }}{% endblock %}
+{% block og_title %}{{ post.title }} | BlogPy Community{% endblock %}
+{% block og_description %}{{ post.body[:155] | replace('\n', ' ') }}{% endblock %}
 
 {% macro render_community_reply(reply, post, form, logged_in, csrf_token, is_nested=False) %}
 <div class="x-reply-row {% if post.solved_comment_id == reply.id %}is-accepted{% endif %} {% if is_nested %}is-nested{% endif %}">
