@@ -346,4 +346,24 @@ document.addEventListener('DOMContentLoaded', () => {
       if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
     });
   });
+
+  document.querySelectorAll('.article-content pre, .community-code-block').forEach((pre) => {
+    if (pre.dataset.copyAttached) return;
+    pre.dataset.copyAttached = '1';
+    pre.classList.add('code-copy-wrap');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      const codeEl = pre.querySelector('code');
+      const text = (codeEl ? codeEl.innerText : pre.innerText).replace(/Copy$|Copied!$/, '').trimEnd();
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+      } catch (err) {}
+    });
+    pre.appendChild(btn);
+  });
 });

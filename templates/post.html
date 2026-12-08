@@ -1,6 +1,39 @@
 {% extends 'base.html' %}
 
 {% block title %}{{ post.title }} | BlogPy{% endblock %}
+{% block meta_description %}{{ post.subtitle }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ post.title }} | BlogPy{% endblock %}
+{% block og_description %}{{ post.subtitle }}{% endblock %}
+{% block og_image %}{{ post.img_url }}{% endblock %}
+{% block twitter_title %}{{ post.title }} | BlogPy{% endblock %}
+{% block twitter_description %}{{ post.subtitle }}{% endblock %}
+{% block twitter_image %}{{ post.img_url }}{% endblock %}
+{% block canonical %}https://blogpy.vercel.app/post/{{ post.slug }}{% endblock %}
+{% block extra_meta %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ post.title | tojson }},
+  "description": {{ post.subtitle | tojson }},
+  "image": {{ post.img_url | tojson }},
+  "author": {
+    "@type": "Person",
+    "name": {{ post.author.name | tojson }},
+    "url": "https://blogpy.vercel.app/{{ post.author.username }}"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "BlogPy"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://blogpy.vercel.app/post/{{ post.slug }}"
+  }
+}
+</script>
+{% endblock %}
 
 {% block body_class %}bg-[#fbfbfb] dark:bg-[#0c0e10] text-[#0c0e10] dark:text-[#f6f6f8] font-body selection:bg-primary selection:text-white{% endblock %}
 
@@ -151,6 +184,30 @@
       </div>
       {% endif %}
 
+      {% if related_posts %}
+      <!-- ══ RELATED POSTS ══ -->
+      <section class="mt-16 pt-10 border-t" style="border-color:var(--color-outline-variant)">
+        <h3 class="font-headline font-extrabold text-xl mb-5" style="color:var(--color-on-surface)">
+          More in {{ post.category.name if post.category else 'BlogPy' }}
+        </h3>
+        <div class="post-related-grid">
+          {% for rp in related_posts %}
+          <a href="{{ url_for('show_post', slug=rp.slug) }}" class="post-related-card group">
+            <div>
+              <span class="text-[0.65rem] font-bold" style="color:var(--color-accent-ink)">{{ rp.read_time }} min read</span>
+              <h4 class="font-headline font-bold text-base leading-snug mt-1.5 group-hover:text-[#F5A500] transition-colors line-clamp-2" style="color:var(--color-on-surface)">
+                {{ rp.title }}
+              </h4>
+            </div>
+            <span class="text-xs font-bold inline-flex items-center gap-1" style="color:var(--color-on-surface-variant)">
+              Read <span class="material-symbols-outlined text-sm" style="color:var(--color-accent-ink)">arrow_forward</span>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
       <!-- ══ COMMENT SECTION ══ -->
       <section class="mt-24 border-t-2 border-[#F5A500]/20 border border-[#46484a]/20 p-10 bg-white dark:bg-[#0c0e10]">
 
@@ -290,6 +347,48 @@
         <a href="{{ url_for('login') }}" class="x-btn-follow x-btn-follow-lg mt-5">Follow Author</a>
         {% endif %}
       </div>
+
+      <!-- Table of Contents (Auto-generated from article headings) -->
+      <div id="post-toc-card" class="hidden post-toc-card">
+        <h4 class="text-xs font-bold uppercase tracking-widest mb-3" style="color:var(--color-accent-ink)">On This Page</h4>
+        <nav id="post-toc-nav" aria-label="Table of contents" class="space-y-1"></nav>
+      </div>
+      <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const content = document.querySelector('.article-content');
+        const tocCard = document.getElementById('post-toc-card');
+        const tocNav = document.getElementById('post-toc-nav');
+        if (!content || !tocCard || !tocNav) return;
+        const headings = Array.from(content.querySelectorAll('h2, h3')).filter(h => h.textContent.trim().length > 0);
+        if (headings.length < 2) return;
+
+        const links = [];
+        headings.forEach((h, idx) => {
+          if (!h.id) {
+            const slug = h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            h.id = slug ? `${slug}-${idx}` : `section-${idx}`;
+          }
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent.trim();
+          a.className = 'post-toc-link' + (h.tagName === 'H3' ? ' is-h3' : '');
+          tocNav.appendChild(a);
+          links.push({ heading: h, link: a });
+        });
+        tocCard.classList.remove('hidden');
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                links.forEach(item => item.link.classList.toggle('is-active', item.heading === entry.target));
+              }
+            });
+          }, { rootMargin: '-20% 0px -65% 0px' });
+          headings.forEach(h => observer.observe(h));
+        }
+      });
+      </script>
     </aside>
 
   </section>

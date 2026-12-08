@@ -2616,6 +2616,96 @@ html.dark {
   border-radius: 0.25rem;
 }
 
+/* Reader UX: Table of Contents, Copy-Code Button & Related Posts */
+.post-toc-card {
+  padding: 1.35rem 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface-container-high);
+  position: sticky;
+  top: 6rem;
+}
+
+.post-toc-card.hidden {
+  display: none;
+}
+
+.post-toc-link {
+  display: block;
+  padding: 0.3rem 0 0.3rem 0.75rem;
+  border-left: 2px solid transparent;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-on-surface-variant);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.post-toc-link.is-h3 {
+  padding-left: 1.4rem;
+  font-size: 0.75rem;
+}
+
+.post-toc-link:hover,
+.post-toc-link.is-active {
+  color: var(--color-accent-ink);
+  border-left-color: var(--color-accent-ink);
+  font-weight: 700;
+}
+
+.code-copy-wrap {
+  position: relative;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(17, 20, 21, 0.85);
+  color: #e2e8f0;
+  cursor: pointer;
+  z-index: 3;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.code-copy-btn:hover {
+  border-color: #F5A500;
+  color: #F5A500;
+}
+
+.post-related-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .post-related-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.post-related-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface-container-high);
+  transition: border-color 0.15s ease;
+  min-width: 0;
+}
+
+.post-related-card:hover {
+  border-color: var(--color-accent-ink);
+}
+
 .community-reply-link {
   display: inline-flex;
   align-items: center;

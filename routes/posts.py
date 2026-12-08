@@ -282,6 +282,18 @@ def register_post_routes(app) -> None:
                         next_part = series_posts[idx + 1]
                     break
 
+        related_posts = []
+        if requested_post.category_id:
+            related_posts = db.session.execute(
+                db.select(BlogPost)
+                .where(
+                    BlogPost.category_id == requested_post.category_id,
+                    BlogPost.id != requested_post.id,
+                )
+                .order_by(BlogPost.like_count.desc(), BlogPost.id.desc())
+                .limit(3)
+            ).scalars().all()
+
         return render_template(
             "post.html",
             post=requested_post,
@@ -297,6 +309,7 @@ def register_post_routes(app) -> None:
             prev_part=prev_part,
             next_part=next_part,
             current_part_index=current_part_index,
+            related_posts=related_posts,
         )
 
     @app.route("/new-post", methods=["GET", "POST"])
