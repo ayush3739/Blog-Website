@@ -2617,6 +2617,11 @@ html.dark {
 }
 
 /* Reader UX: Table of Contents, Copy-Code Button & Related Posts */
+.article-content h2,
+.article-content h3 {
+  scroll-margin-top: 6rem;
+}
+
 .post-toc-card {
   padding: 1.35rem 1.5rem;
   border-radius: 0.75rem;
