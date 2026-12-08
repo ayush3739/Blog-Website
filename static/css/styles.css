@@ -2621,7 +2621,7 @@ html.dark {
   padding: 1.35rem 1.5rem;
   border-radius: 0.75rem;
   border: 1px solid var(--color-outline-variant);
-  background-color: var(--color-surface-container-high);
+  background-color: var(--color-background);
   position: sticky;
   top: 6rem;
 }
@@ -2636,8 +2636,9 @@ html.dark {
   border-left: 2px solid transparent;
   font-size: 0.8rem;
   line-height: 1.35;
-  color: var(--color-on-surface-variant);
-  transition: color 0.15s ease, border-color 0.15s ease;
+  color: var(--color-on-surface);
+  opacity: 0.78;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .post-toc-link.is-h3 {
@@ -2649,6 +2650,7 @@ html.dark {
 .post-toc-link.is-active {
   color: var(--color-accent-ink);
   border-left-color: var(--color-accent-ink);
+  opacity: 1;
   font-weight: 700;
 }
 

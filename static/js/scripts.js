@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('.article-content pre, .community-code-block').forEach((pre) => {
-    if (pre.dataset.copyAttached) return;
+    if (pre.dataset.copyAttached || pre.querySelector('.code-copy-btn')) return;
     pre.dataset.copyAttached = '1';
     pre.classList.add('code-copy-wrap');
     const btn = document.createElement('button');
