@@ -2713,6 +2713,57 @@ html.dark {
   border-color: var(--color-accent-ink);
 }
 
+/* About Page Platform & Developer Cards */
+.about-pillars-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .about-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.about-pillar-card {
+  padding: 1.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.about-dev-card {
+  padding: 2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface-container-high);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .about-dev-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.about-dev-avatar {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 1rem;
+  object-fit: cover;
+  border: 2px solid rgba(245, 165, 0, 0.45);
+  background-color: var(--color-surface);
+  flex-shrink: 0;
+}
+
 .community-reply-link {
   display: inline-flex;
   align-items: center;
