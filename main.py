@@ -29,6 +29,8 @@ def create_app() -> Flask:
                 db.session.execute(text("ALTER TABLE blog_posts ADD COLUMN series_id INTEGER REFERENCES series(id)"))
             if "series_order" not in blog_cols:
                 db.session.execute(text("ALTER TABLE blog_posts ADD COLUMN series_order INTEGER"))
+            if "view_count" not in blog_cols:
+                db.session.execute(text("ALTER TABLE blog_posts ADD COLUMN view_count INTEGER NOT NULL DEFAULT 0"))
             db.session.commit()
             seed_categories_and_tags(app, db, Category, Tag)
         except SQLAlchemyError as e:

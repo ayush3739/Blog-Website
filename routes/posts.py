@@ -3,7 +3,7 @@ import math
 import time
 
 import bleach
-from flask import abort, render_template, redirect, url_for, flash, request, jsonify
+from flask import abort, render_template, redirect, url_for, flash, request, jsonify, session
 from flask_login import current_user, login_required
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy import or_
@@ -12,7 +12,7 @@ from sqlalchemy.orm import selectinload
 from extensions import db, limiter
 from forms import CreatePostForm, CommentForm, newsletterForm
 from models import BlogPost, Like, BookMark, Category, Tag, Comments, Series, UserFollow, Notification
-from utils import generate_unique_post_slug, notify_followers_of_post
+from utils import generate_unique_post_slug, notify_followers_of_post, redis_client
 
 # Global storage for caching trending posts and category IDs
 trending_cache = {"posts": [], "last_updated": 0}
@@ -448,3 +448,37 @@ def register_post_routes(app) -> None:
                 for p in posts
             ],
         })
+
+    @app.route("/api/post/<int:post_id>/view", methods=["POST"])
+    @limiter.limit("30 per minute")
+    def record_post_view(post_id):
+        """Increment post view count with session + optional Redis deduplication."""
+        post = db.session.get(BlogPost, post_id)
+        if not post:
+            abort(404)
+
+        viewed = session.get("viewed_posts", [])
+        if post_id in viewed:
+            return jsonify({"view_count": post.view_count, "counted": False})
+
+        should_count = True
+        viewer_key = f"u:{current_user.id}" if current_user.is_authenticated else f"ip:{request.remote_addr or 'anon'}"
+        try:
+            if not redis_client.set(f"view:{post_id}:{viewer_key}", "1", ex=3600, nx=True):
+                should_count = False
+        except Exception:
+            pass
+
+        viewed = (viewed + [post_id])[-100:]
+        session["viewed_posts"] = viewed
+
+        if should_count:
+            db.session.execute(
+                db.update(BlogPost)
+                .where(BlogPost.id == post_id)
+                .values(view_count=BlogPost.view_count + 1)
+            )
+            db.session.commit()
+            db.session.refresh(post)
+
+        return jsonify({"view_count": post.view_count, "counted": should_count})

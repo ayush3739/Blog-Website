@@ -18,6 +18,7 @@ def get_user_analytics(user_id: int) -> dict:
             func.coalesce(func.sum(BlogPost.like_count), 0),
             func.coalesce(func.sum(BlogPost.read_time), 0),
             func.coalesce(func.avg(BlogPost.read_time), 0),
+            func.coalesce(func.sum(BlogPost.view_count), 0),
         ).where(BlogPost.author_id == user_id)
     ).one()
 
@@ -25,6 +26,7 @@ def get_user_analytics(user_id: int) -> dict:
     total_likes = int(post_totals[1] or 0)
     total_read_minutes = int(post_totals[2] or 0)
     avg_read_time = round(float(post_totals[3] or 0), 1)
+    total_views = int(post_totals[4] or 0)
 
     total_bookmarks_received = int(
         db.session.execute(
@@ -67,6 +69,7 @@ def get_user_analytics(user_id: int) -> dict:
             BlogPost.slug,
             BlogPost.date,
             BlogPost.like_count,
+            BlogPost.view_count,
             bm_col.label("bookmarks"),
             cm_col.label("comments"),
             Category.name.label("category_name"),
@@ -86,6 +89,7 @@ def get_user_analytics(user_id: int) -> dict:
             "slug": r.slug,
             "date": r.date,
             "likes": int(r.like_count or 0),
+            "views": int(r.view_count or 0),
             "bookmarks": int(r.bookmarks or 0),
             "comments": int(r.comments or 0),
             "total": int(r.like_count or 0) + int(r.bookmarks or 0) + int(r.comments or 0),
@@ -120,11 +124,13 @@ def get_user_analytics(user_id: int) -> dict:
 
     return {
         "total_posts": total_posts,
+        "total_views": total_views,
         "total_likes": total_likes,
         "total_bookmarks_received": total_bookmarks_received,
         "total_comments_received": total_comments_received,
         "total_read_minutes": total_read_minutes,
         "avg_read_time": avg_read_time,
+        "avg_views_per_post": round(total_views / total_posts, 1) if total_posts else 0,
         "avg_likes_per_post": round(total_likes / total_posts, 1) if total_posts else 0,
         "avg_bookmarks_per_post": round(total_bookmarks_received / total_posts, 1) if total_posts else 0,
         "top_posts": top_posts,

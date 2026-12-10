@@ -28,6 +28,7 @@ class BlogPost(db.Model):
     comments = relationship("Comments", back_populates="parent_post", cascade="all, delete-orphan")
     likes = relationship("Like", back_populates="post", cascade="all, delete-orphan")
     like_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     bookmarks = relationship("BookMark", back_populates="post", cascade="all, delete-orphan")
 
     category_id: Mapped[int] = mapped_column(Integer, ForeignKey("categories.id"), nullable=True)

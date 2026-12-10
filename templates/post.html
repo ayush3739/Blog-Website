@@ -83,6 +83,9 @@
                   <span class="inline-block w-fit px-3 py-1 mt-2 mb-2 bg-[#f4f4f4] dark:bg-[#171a1c] text-[#F5A500] font-bold rounded-full text-xs uppercase tracking-widest shadow-sm border border-[#F5A500]/30">
                     {{ post.read_time }} min read
                   </span>
+                  <span class="inline-block w-fit px-3 py-1 mt-2 mb-2 ml-2 bg-[#f4f4f4] dark:bg-[#171a1c] font-bold rounded-full text-xs uppercase tracking-widest shadow-sm border border-black/10 dark:border-white/10" style="color:var(--color-on-surface-variant)">
+                    <span id="post-view-count">{{ post.view_count }}</span> views
+                  </span>
               </p>
             </div>
           </div>
@@ -399,6 +402,25 @@
     class="fixed bottom-8 right-8 z-[99] bg-[#F5A500] text-white rounded-full shadow-lg w-14 h-14 flex items-center justify-center text-3xl opacity-0 pointer-events-none transition-all duration-300 hover:bg-[#e09700] focus:outline-none">
     <span class="material-symbols-outlined">arrow_upward</span>
   </button>
+
+  <script>
+  window.addEventListener('load', function () {
+    setTimeout(async function () {
+      try {
+        const res = await fetch('/api/post/{{ post.id }}/view', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const el = document.getElementById('post-view-count');
+        if (el && typeof data.view_count === 'number') {
+          el.textContent = data.view_count;
+        }
+      } catch (err) {}
+    }, 2500);
+  });
+  </script>
 {% endblock %}
 
 {% block extra_scripts %}
